@@ -135,6 +135,8 @@ def run(seeds: list[int], name: str = "e6", mem0: bool = False) -> Path:
     (run_dir / "analysis" / "carriers.json").write_text(
         json.dumps(results[0]["carriers"], indent=1, default=str)
     )
+    import portable_memory as pm
+
     models = {"writer": MAIN_MODEL, "reader": MAIN_MODEL}
     write_env(run_dir, models)
     write_manifest(
@@ -145,7 +147,7 @@ def run(seeds: list[int], name: str = "e6", mem0: bool = False) -> Path:
         {
             "seeds": seeds,
             "cell": CELL.name,
-            "format": "portable-memory 0.3.0 (format 1.1)",
+            "format": f"portable-memory {pm.__version__} (format {pm.MemFormat.VERSION})",
             "mem0_arms": mem0,
         },
     )

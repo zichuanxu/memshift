@@ -402,9 +402,16 @@ def test_export_standard_records_and_custom_kind(world_log, tmp_path):
     assert any("checksum" in i for i in validate_bundle(tmp_path / "ext1.mem"))
 
 
+def _fact_ext_kept() -> bool:
+    """SDK >= 0.4.0 (format 1.2, RFC-0002) keeps `ext` on fact records, SDK 0.3.0 drops it."""
+    pm = pytest.importorskip("portable_memory")
+    return tuple(int(x) for x in pm.__version__.split(".")[:2]) >= (0, 4)
+
+
 def test_ext_survival_by_carrier(world_log, tmp_path):
     """Observed through the SDK's own importer and exporter: the custom kind and episode `ext`
-    survive a round trip, `ext` on fact records (RFC-0002 style) is dropped on import."""
+    survive a round trip. `ext` on fact records is dropped on import by SDK 0.3.0 and kept by
+    SDK >= 0.4.0."""
     pytest.importorskip("portable_memory")
     from memshift.adapters.mem_export import EXT_FIELDS, export_holdmem, ext_survival
 
@@ -418,15 +425,34 @@ def test_ext_survival_by_carrier(world_log, tmp_path):
     for c in (kind, episode):
         assert c["survives"] and c["records_written"] == c["records_after_second_import"] == n
         assert c["fields_written"] == sorted(EXT_FIELDS) and c["fields_dropped_on_import"] == []
-    assert fact["records_written"] == n and not fact["survives"]
-    assert fact["records_imported"] == fact["records_after_reexport"] == 0
-    assert fact["fields_dropped_on_import"] == sorted(EXT_FIELDS)
+    assert fact["records_written"] == n
+    if _fact_ext_kept():
+        assert fact["survives"] and fact["records_after_second_import"] == n
+        assert fact["fields_dropped_on_import"] == []
+    else:
+        assert not fact["survives"]
+        assert fact["records_imported"] == fact["records_after_reexport"] == 0
+        assert fact["fields_dropped_on_import"] == sorted(EXT_FIELDS)
     assert rep["native"]["facts"] == rep["native"]["facts_after_reexport"] == n
     assert rep["native"]["facts_with_source_episode"] == _slot_refs_resolvable(hm)
     export_holdmem(hm, tmp_path / "plain.mem", with_ext=False)
     plain = ext_survival(tmp_path / "plain.mem")
     assert all(c["records_written"] == 0 for c in plain["carriers"].values())
     assert plain["native"]["facts"] == n
+
+
+def test_export_fails_when_a_carrier_writes_short(world_log, tmp_path, monkeypatch):
+    """An exporter that silently skips the fact carrier makes the export fail."""
+    pytest.importorskip("portable_memory")
+    from portable_memory import BundleExporter
+
+    from memshift.adapters import mem_export
+
+    w, log = world_log
+    hm = _built(w, log, CellConfig(0, 1, "cited"))
+    monkeypatch.setattr(mem_export, "_exporter", lambda store, fact_ext: BundleExporter())
+    with pytest.raises(RuntimeError, match="'fact': 0"):
+        mem_export.export_holdmem(hm, tmp_path / "b.mem", carriers=("kind", "fact"))
 
 
 def test_native_provenance_propagates_source_deletion(world_log, tmp_path):
@@ -460,12 +486,20 @@ def test_native_provenance_propagates_source_deletion(world_log, tmp_path):
 
 
 @pytest.mark.parametrize(
-    ("carriers", "source"), [(("kind",), "kind"), (("episode",), "episode"), (("fact",), None)]
+    ("carriers", "source"),
+    [
+        (("kind",), "kind"),
+        (("episode",), "episode"),
+        (("fact",), "fact"),
+        (("kind", "episode", "fact"), "kind"),
+    ],
 )
 def test_import_restores_binding_from_surviving_carrier(world_log, tmp_path, carriers, source):
     pytest.importorskip("portable_memory")
     from memshift.adapters.mem_export import export_holdmem, import_to_holdmem
 
+    if source == "fact" and not _fact_ext_kept():
+        source = None
     w, log = world_log
     cfg = CellConfig(1, 1, "source")
     native = _built(w, log, cfg)
@@ -475,7 +509,7 @@ def test_import_restores_binding_from_surviving_carrier(world_log, tmp_path, car
     assert set(imported.items) == set(native.items)
     assert imported.last_t == native.last_t == w.fork
     t = w.fork + timedelta(weeks=1)
-    if source is None:  # the fact-level ext did not survive: degraded to B=0
+    if source is None:  # fact-level ext dropped by SDK 0.3.0: degraded to B=0
         assert imported.cfg.B == 0
         assert all(i.bind is None for i in imported.items.values())
         assert imported.maintain(t)["invalidated"] == 0

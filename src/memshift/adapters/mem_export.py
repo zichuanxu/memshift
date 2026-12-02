@@ -1,6 +1,7 @@
 """Portable Memory (.mem) export of a HoldMem store and import into other implementations
-(E6, the leaving test T2), through the `portable-memory` reference SDK (0.3.0, format 1.1;
-optional `native` extra, imported lazily).
+(E6, the leaving test T2), through the `portable-memory` reference SDK (pinned at 0.3.0, format
+1.1, which the paper's runs used; 0.4.0, format 1.2, also works; optional `native` extra, imported
+lazily).
 
 Standard records (both variants; what any compliant importer keeps)
   fact     one per HoldMem item: id `holdmem:<item_id>`, text = s_k, subject = the slot's subject
@@ -23,17 +24,21 @@ Derivation extension (`with_ext=True`): the record {id (fact id), item_id, slot_
   episode  `ext` on one derivation episode `holdmem:derivation:<item_id>` per item: the only
            record kind whose `ext` the format guarantees (exporter.py `_write_episodes` /
            `merge_episode_ext`, importer.py `extract_episode_ext`).
-  fact     `ext` merged into the fact line itself, as RFC-0002 ("ext for all kinds") proposes; the
-           0.3.0 importer decodes facts with `from_wire`, which keeps dataclass fields only.
-  `ext_survival` measures, by an actual validate -> import -> re-export -> import round trip
-  through the SDK, which carriers and which fields survive.
+  fact     `ext` merged into the fact line itself (RFC-0002, "ext for all kinds"). SDK 0.3.0
+           writes it only through an override of its line writer and drops it on import
+           (`from_wire` keeps dataclass fields only). SDK >= 0.4.0 carries it through the
+           store's per-kind `ext` sidecar.
+  The export fails unless every chosen carrier wrote one record per item. `ext_survival`
+  measures, by an actual validate -> import -> re-export -> import round trip through the SDK,
+  which carriers and which fields survive.
 Import  `import_to_holdmem` rebuilds a HoldMem (the second implementation of T2 / E6) from the
   standard facts plus the derivation record, read from the custom kind when present, else from
-  episode `ext`. Without a derivation record every item has bind=None and det=None and the store
-  runs B=0 (append-only) maintenance: nothing is ever invalidated, the predicted silent staleness
-  of a leave without the extension. `import_to_mem0` stores each served fact verbatim through
-  Mem0's raw path (`add(infer=False)`): the SDK's Mem0 adapter only maps a Mem0 export *into*
-  portable episodes (portable_memory/adapters/mem0.py), there is no reverse adapter.
+  episode `ext`, else from fact `ext`. Without a derivation record every item has bind=None and
+  det=None and the store runs B=0 (append-only) maintenance: nothing is ever invalidated, the
+  predicted silent staleness of a leave without the extension. `import_to_mem0` stores each
+  served fact verbatim through Mem0's raw path (`add(infer=False)`): the SDK's Mem0 adapter only
+  maps a Mem0 export *into* portable episodes (portable_memory/adapters/mem0.py), there is no
+  reverse adapter.
 """
 
 from __future__ import annotations
@@ -107,6 +112,23 @@ def _store_cls() -> type:
 def bundle_store(generator: str | None = None) -> Any:
     """A fresh in-memory Portable Memory store that also holds facts."""
     return _store_cls()(generator)
+
+
+def _ext_sidecar(store: Any) -> dict[str, dict[str, str]] | None:
+    """The store's `ext` sidecar for every record kind (kind -> record id -> foreign-field JSON;
+    SDK >= 0.4.0, format 1.2), or None on SDK 0.3.0, which carries `ext` for episodes only."""
+    sidecar = getattr(store, "ext", None)
+    return sidecar if isinstance(sidecar, dict) else None
+
+
+def _memshift_records(ext_by_id: dict[str, str]) -> dict[str, dict[str, Any]]:
+    """Record id -> derivation record, from a map of record id -> foreign-field JSON."""
+    out: dict[str, dict[str, Any]] = {}
+    for rid, raw in ext_by_id.items():
+        obj = json.loads(raw).get(EXT_KEY) if raw else None
+        if isinstance(obj, dict):
+            out[rid] = obj
+    return out
 
 
 # ---------------------------------------------------------------------- export
@@ -217,14 +239,20 @@ def item_fact(hm: HoldMem, item: Item, episode_id: str) -> Any:
     )
 
 
-def _exporter(fact_ext: dict[str, str]) -> Any:
-    """The SDK's exporter; with `fact_ext` it also merges `ext` into fact lines (RFC-0002 style),
-    which the 0.3.0 exporter only does for episodes."""
-    from portable_memory import BundleExporter, MemFileEntry, sha256_hex, to_line
-    from portable_memory.interop import merge_episode_ext
+def _exporter(store: Any, fact_ext: dict[str, str]) -> Any:
+    """The SDK's exporter for `store`. With `fact_ext` it also merges `ext` into fact lines:
+    through the store's `ext` sidecar on SDK >= 0.4.0, else by overriding the 0.3.0 exporter's
+    line writer, which merges `ext` only for episodes."""
+    from portable_memory import BundleExporter
 
     if not fact_ext:
         return BundleExporter()
+    if (sidecar := _ext_sidecar(store)) is not None:
+        sidecar.setdefault("fact", {}).update(fact_ext)
+        return BundleExporter()
+
+    from portable_memory import MemFileEntry, sha256_hex, to_line
+    from portable_memory.interop import merge_episode_ext
 
     class FactExtExporter(BundleExporter):
         def _write_jsonl(self, rows: list[Any], rel_path: str, root: str, files: list[Any]) -> int:
@@ -287,7 +315,17 @@ def export_holdmem(
     if kind_lines:
         store.passthrough[ITEM_KIND] = sorted(kind_lines)
     Path(bundle_dir).mkdir(parents=True, exist_ok=True)
-    return _exporter(fact_ext).export(store, str(bundle_dir))
+    manifest = _exporter(store, fact_ext).export(store, str(bundle_dir))
+    on_disk = _on_disk(Path(bundle_dir)) if chosen else {}
+    short = {c: on_disk[c]["records"] for c in chosen if on_disk[c]["records"] != len(hm.items)}
+    if short:
+        from portable_memory import __version__ as sdk
+
+        raise RuntimeError(
+            f"{bundle_dir}: derivation records written per carrier {short}, expected "
+            f"{len(hm.items)} each (portable-memory {sdk})"
+        )
+    return manifest
 
 
 def validate_bundle(bundle_dir: str | Path) -> list[str]:
@@ -306,13 +344,14 @@ class BundleContents:
     facts: list[Any]
     episodes: dict[str, Any]
     episode_ext: dict[str, dict[str, Any]]  # episode id -> memshift record
+    fact_ext: dict[str, dict[str, Any]]  # fact id -> memshift record (SDK >= 0.4.0 only)
     kinds: dict[str, list[str]]  # passthrough kind -> raw lines
     report: Any = None
     store: Any = field(default=None, repr=False)
 
     def derivations(self) -> tuple[str | None, dict[str, dict[str, Any]]]:
         """(carrier, fact id -> derivation record): the custom kind when present, else the
-        derivation episodes' ext, else nothing."""
+        derivation episodes' ext, else the facts' ext, else nothing."""
         lines = self.kinds.get(ITEM_KIND) or []
         recs = [r for r in (json.loads(x) for x in lines) if isinstance(r, dict) and "id" in r]
         if recs:
@@ -320,6 +359,9 @@ class BundleContents:
         from_eps = {str(r["id"]): r for r in self.episode_ext.values() if "id" in r}
         if from_eps:
             return "episode", from_eps
+        from_facts = {str(r["id"]): r for r in self.fact_ext.values() if "id" in r}
+        if from_facts:
+            return "fact", from_facts
         return None, {}
 
 
@@ -330,14 +372,11 @@ def read_bundle(bundle_dir: str | Path) -> BundleContents:
 
     store = bundle_store()
     report = BundleImporter().import_bundle(store, str(bundle_dir), reembed=False)
-    ext: dict[str, dict[str, Any]] = {}
-    for eid, raw in store.episode_ext.items():
-        obj = json.loads(raw).get(EXT_KEY) if raw else None
-        if isinstance(obj, dict):
-            ext[eid] = obj
+    episode_ext = _memshift_records(store.episode_ext)
+    fact_ext = _memshift_records((_ext_sidecar(store) or {}).get("fact", {}))
     facts = sorted(store.facts.values(), key=lambda f: (f.t_valid_from, _id_order(f.id)))
     kinds = {k: list(v) for k, v in store.passthrough.items()}
-    return BundleContents(facts, dict(store.episodes), ext, kinds, report, store)
+    return BundleContents(facts, dict(store.episodes), episode_ext, fact_ext, kinds, report, store)
 
 
 def _on_disk(root: Path) -> dict[str, dict[str, Any]]:
@@ -346,7 +385,8 @@ def _on_disk(root: Path) -> dict[str, dict[str, Any]]:
     def scan(rel: str, nested: bool) -> dict[str, Any]:
         p = root / "items" / rel
         n, keys = 0, set()
-        for line in p.read_text(encoding="utf-8").splitlines() if p.is_file() else []:
+        text = p.read_text(encoding="utf-8") if p.is_file() else ""
+        for line in filter(None, text.split("\n")):  # JSONL lines, as the SDK splits them
             rec = json.loads(line)
             body = rec.get(EXT_KEY) if nested else rec
             if isinstance(body, dict):
@@ -364,9 +404,12 @@ def _on_disk(root: Path) -> dict[str, dict[str, Any]]:
 def _delivered(c: BundleContents) -> dict[str, dict[str, Any]]:
     """Per carrier: derivation records the importer handed to the host store."""
     kind = [json.loads(x) for x in c.kinds.get(ITEM_KIND, [])]
-    fact = [vars(f)[EXT_KEY] for f in c.facts if isinstance(vars(f).get(EXT_KEY), dict)]
     out = {}
-    for name, recs in (("kind", kind), ("episode", list(c.episode_ext.values())), ("fact", fact)):
+    for name, recs in (
+        ("kind", kind),
+        ("episode", list(c.episode_ext.values())),
+        ("fact", list(c.fact_ext.values())),
+    ):
         keys: set[str] = set()
         for r in recs:
             keys |= set(r)
@@ -425,7 +468,7 @@ class ImportedHoldMem(HoldMem):
     invalidated and repaired when their key changes; without one the store is append-only."""
 
     bundle_dir: str = ""
-    ext_source: str | None = None  # 'kind' | 'episode' | None
+    ext_source: str | None = None  # 'kind' | 'episode' | 'fact' | None
 
     @property
     def name(self) -> str:
