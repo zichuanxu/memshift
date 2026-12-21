@@ -1,0 +1,107 @@
+{
+  "analysis_code": {
+    "commit": "43785bc4694c443cb63f86ac657341a82be99db7",
+    "dirty": false
+  },
+  "created_utc": "2026-10-17T05:16:47Z",
+  "experiment": "merged-m2",
+  "files_sha256": {
+    "analysis/e1_item_table.jsonl": "05c0ae02af9e0b93c18405eb08bba33e5d88cd30a66445b8d6fcb5d23eef3059",
+    "analysis/e1_metrics.json": "007426d9959b0fb16ad208a3d6523a322d81b434e77e9b525cdf5ba6fcf15053",
+    "analysis/families.json": "64eeea4a3ad680127306cbaf0dc9393c0ef2db73b529e02cb99815810daad8ac"
+  },
+  "note": "block M2 for Llama-3.1-8B-Instruct as writer and reader on worlds 1000-1009: the E1 analysis and checks (i)-(v) in families.json, computed from the raw runs, no model call; the runs of worlds 1000-1001, 1002-1003 and 1006-1007 are re-runs from the response cache with the original parameters (their src t0 stores were not in the cache before), replacing the 20260930 runs; the runs of worlds 1004-1005 and 1008-1009 are unchanged",
+  "producers": {
+    "analysis/e1_item_table.jsonl": "python -m memshift.analysis.stage m2 runs/stage4_m2_meta-llama_llama-3_1-8b-instruct runs/m2_meta-llama_llama-3_1-8b-instruct_s1000-1001_20261017T041418Z runs/m2_meta-llama_llama-3_1-8b-instruct_s1002-1003_20261017T041548Z runs/m2_meta-llama_llama-3_1-8b-instruct_s1004-1005_20260930T090503Z runs/m2_meta-llama_llama-3_1-8b-instruct_s1006-1007_20261017T041718Z runs/m2_meta-llama_llama-3_1-8b-instruct_s1008-1009_20260930T090507Z",
+    "analysis/e1_metrics.json": "python -m memshift.analysis.stage m2 runs/stage4_m2_meta-llama_llama-3_1-8b-instruct runs/m2_meta-llama_llama-3_1-8b-instruct_s1000-1001_20261017T041418Z runs/m2_meta-llama_llama-3_1-8b-instruct_s1002-1003_20261017T041548Z runs/m2_meta-llama_llama-3_1-8b-instruct_s1004-1005_20260930T090503Z runs/m2_meta-llama_llama-3_1-8b-instruct_s1006-1007_20261017T041718Z runs/m2_meta-llama_llama-3_1-8b-instruct_s1008-1009_20260930T090507Z",
+    "analysis/families.json": "python -m memshift.analysis.stage m2 runs/stage4_m2_meta-llama_llama-3_1-8b-instruct runs/m2_meta-llama_llama-3_1-8b-instruct_s1000-1001_20261017T041418Z runs/m2_meta-llama_llama-3_1-8b-instruct_s1002-1003_20261017T041548Z runs/m2_meta-llama_llama-3_1-8b-instruct_s1004-1005_20260930T090503Z runs/m2_meta-llama_llama-3_1-8b-instruct_s1006-1007_20261017T041718Z runs/m2_meta-llama_llama-3_1-8b-instruct_s1008-1009_20260930T090507Z"
+  },
+  "run_id": "stage4_m2_meta-llama_llama-3_1-8b-instruct",
+  "sources": [
+    {
+      "code": {
+        "commit": "43785bc4694c443cb63f86ac657341a82be99db7",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "e1b0c3e2248a49f5be66aaf1321e723ba6848fe9d70899751f45619f4324142f",
+      "run_id": "m2_meta-llama_llama-3_1-8b-instruct_s1000-1001_20261017T041418Z",
+      "worlds": [
+        "w1000",
+        "w1000",
+        "w1000",
+        "w1001",
+        "w1001",
+        "w1001"
+      ]
+    },
+    {
+      "code": {
+        "commit": "43785bc4694c443cb63f86ac657341a82be99db7",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "b0ea4d2eec9d3d20c33f5ae784acb2bbfc60f8a260f28062dcec93a4e358383e",
+      "run_id": "m2_meta-llama_llama-3_1-8b-instruct_s1002-1003_20261017T041548Z",
+      "worlds": [
+        "w1002",
+        "w1002",
+        "w1002",
+        "w1003",
+        "w1003",
+        "w1003"
+      ]
+    },
+    {
+      "code": {
+        "commit": "4d05cedfb74ae30963cc99c16b8c3fe2389f6d51",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "07a827e289cfeecb6315b70f071ee405664b104b85ba840bcaf8e9657e23e76b",
+      "run_id": "m2_meta-llama_llama-3_1-8b-instruct_s1004-1005_20260930T090503Z",
+      "worlds": [
+        "w1004",
+        "w1004",
+        "w1004",
+        "w1005",
+        "w1005",
+        "w1005"
+      ]
+    },
+    {
+      "code": {
+        "commit": "43785bc4694c443cb63f86ac657341a82be99db7",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "727b3ce8d1c4c81e3ce40f7ce0a9a6f5c32bb66608608904934634a2a1994812",
+      "run_id": "m2_meta-llama_llama-3_1-8b-instruct_s1006-1007_20261017T041718Z",
+      "worlds": [
+        "w1006",
+        "w1006",
+        "w1006",
+        "w1007",
+        "w1007",
+        "w1007"
+      ]
+    },
+    {
+      "code": {
+        "commit": "4d05cedfb74ae30963cc99c16b8c3fe2389f6d51",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "870f4c175b4a1b9a3238ab43ef2821d36e6aec6c0ac637e974342f4943d9f951",
+      "run_id": "m2_meta-llama_llama-3_1-8b-instruct_s1008-1009_20260930T090507Z",
+      "worlds": [
+        "w1008",
+        "w1008",
+        "w1008",
+        "w1009",
+        "w1009",
+        "w1009"
+      ]
+    }
+  ]
+}

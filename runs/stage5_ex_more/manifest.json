@@ -1,0 +1,74 @@
+{
+  "analysis_code": {
+    "commit": "43785bc4694c443cb63f86ac657341a82be99db7",
+    "dirty": false
+  },
+  "created_utc": "2026-10-17T05:16:47Z",
+  "experiment": "merged-ex_e1_more",
+  "files_sha256": {
+    "analysis/ex_e1_more.json": "2e04a53e3d8fa5b9832d7aa0279c87ef5e0491b8c4767e8008687ce7349f8ba6"
+  },
+  "note": "additional analyses: out-of-sample baselines, horizon transfer, missed-item and zero-system contrasts across the E1-family stages and the three M2 families, no model call; restaged with the restaged stage4_m2 Llama-3.1-8B and gpt-oss-20b stages, whose runs of worlds 1000-1001, 1002-1003 and 1006-1007 are re-runs from the response cache; stage5_short_e1's item table (not kept in git) was regenerated from its three source runs by its stage command and equals the SHA256 in that stage's manifest",
+  "producers": {
+    "analysis/ex_e1_more.json": "python -m memshift.analysis.ex_e1_more runs/stage5_ex_more dev:runs/stage1_e1 devorphan:runs/stage1_orphan main:runs/stage2_e1 rep:runs/stage4_rep_e1 short:runs/stage5_short_e1 gemma:runs/stage4_m2_google_gemma-4-12b-it llama:runs/stage4_m2_meta-llama_llama-3_1-8b-instruct gptoss:runs/stage4_m2_openai_gpt-oss-20b"
+  },
+  "run_id": "stage5_ex_more",
+  "sources": [
+    {
+      "code": null,
+      "experiment": "merged-e1",
+      "manifest_sha256": "84b2b477bf1bbc9ee36808f142a0415db5df473ffce63439b38b171ae178c081",
+      "run_id": "stage1_e1",
+      "worlds": []
+    },
+    {
+      "code": null,
+      "experiment": "merged-e1",
+      "manifest_sha256": "9d9f975561c9efd3ee2133d184673a041eae8495234beadad021e7c1f13bb646",
+      "run_id": "stage1_orphan",
+      "worlds": []
+    },
+    {
+      "code": null,
+      "experiment": "merged-e1",
+      "manifest_sha256": "c2d9112ae0a27377b9293e69becb1505bf2e07c4fc9be61abc8fcb00e50ad863",
+      "run_id": "stage2_e1",
+      "worlds": []
+    },
+    {
+      "code": null,
+      "experiment": "merged-e1",
+      "manifest_sha256": "56f05b126c99067fc42e912c6998d8b372b738403a2d8ffd53bee01f661add16",
+      "run_id": "stage4_rep_e1",
+      "worlds": []
+    },
+    {
+      "code": null,
+      "experiment": "merged-e1",
+      "manifest_sha256": "9dbd118d514d5fab3a4be04783bc5fac5c14c70b206a96162a16fd6dbee31aca",
+      "run_id": "stage5_short_e1",
+      "worlds": []
+    },
+    {
+      "code": null,
+      "experiment": "merged-m2",
+      "manifest_sha256": "f272af2dfe10c7c906c3b9a8dad524d57de3458e0b7d6c13a83911bc9039a21c",
+      "run_id": "stage4_m2_google_gemma-4-12b-it",
+      "worlds": []
+    },
+    {
+      "code": null,
+      "experiment": "merged-m2",
+      "manifest_sha256": "cb78a69ca8e6b02f7e4691a7b87bf1e1bd897b0aa91142ba00c3c96cd0e4d232",
+      "run_id": "stage4_m2_meta-llama_llama-3_1-8b-instruct",
+      "worlds": []
+    },
+    {
+      "code": null,
+      "experiment": "merged-m2",
+      "manifest_sha256": "2996196d5222d7fd1e788eef24178b9f5d3b2b64f1a8ad41d5a68583309bdc10",
+      "run_id": "stage4_m2_openai_gpt-oss-20b",
+      "worlds": []
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+.python-version.local
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+.ipynb_checkpoints/
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Experiment data and outputs (regenerate from seeds; keep manifests in runs/README.md)
+worlds/
+results/numbers.tex
+results/tables/
+results/figures/
+runs/*/*
+!runs/README.md
+!runs/*/manifest.json
+!runs/*/env.json
+!runs/*/analysis/
+!runs/*/hash_check_*.json
+data/
+*.jsonl.gz
+*.parquet
+*.safetensors
+*.bin
+hf_cache/
+.cache/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Run-time caches and container logs (kept on the compute host)
+cache/
+logs/
+.snapshots/
+runs/*/analysis/*_item_table.jsonl
+
+# Local tool folders (never committed)
+.omc/
+.claude/
