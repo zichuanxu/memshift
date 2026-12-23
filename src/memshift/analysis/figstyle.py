@@ -1,4 +1,4 @@
-"""One visual language for every paper figure (two-column preprint, one-column appendix).
+"""One visual language for every paper figure (two-column paper, one-column appendix).
 
 Figures are drawn at their printed size and included at 100%: a full-width figure is `TEXT` =
 6.75 in (486 pt) wide, the whole text block; a single-panel appendix figure is `NARROW` = 4.5 in

@@ -8,7 +8,8 @@ flags in a field control the marks; they are honoured on the MemShift row only:
 
   planned        the whole cell is a plan that has not run yet (dagger)
   planned_extra  a string added on top of the observed value, shown as ``value (+extra dagger)``
-  observed_extra a string added on top of the observed value once it has run, ``value (+extra)``
+  observed_extra a string added on top of the observed value once it has run, ``value (+extra)``;
+                 several extras are separated by ", "
   inferred       the audit inferred the value; the paper does not state it (double dagger)
 
 Everything not yet run is therefore flipped by editing the JSON alone: set the observed value, drop
@@ -55,7 +56,10 @@ TEXT_CODES = {
 }
 INFERRED_NOTE = r"$^\ddagger$~inferred by the audit, not stated in the paper."
 # a world-text code added in parentheses on the MemShift row: what it adds to the observed code
-EXTRA_TEXT = {"L": "plus an experiment in which an LLM rewrote the message bodies"}
+EXTRA_TEXT = {
+    "L": "plus an experiment in which an LLM rewrote the message bodies",
+    "R": "plus an experiment on worlds built from real records",
+}
 
 
 @dataclass(frozen=True)
@@ -159,7 +163,7 @@ def cell(row: dict[str, Any], col: Column) -> str:
         if f.get("planned_extra"):
             out += rf"\,(+{_tex(str(f['planned_extra']))}{DAGGER})"
         elif f.get("observed_extra"):
-            out += rf"\,(+{_tex(str(f['observed_extra']))})"
+            out += rf"\,({', '.join('+' + _tex(x) for x in str(f['observed_extra']).split(', '))})"
     else:
         out = SYMBOL[JUDGE_AS_CATEGORY[value] if col.kind == "judge" else value]
     if f.get("planned") and not f.get("planned_extra"):
@@ -173,7 +177,7 @@ def _text_values(row: dict[str, Any]) -> list[str]:
     """The observed world-text code and, on the MemShift row, the planned one."""
     f = row["fields"]["text_origin"]
     extra = f.get("planned_extra") or f.get("observed_extra")
-    return [f["value"]] + ([extra] if extra else [])
+    return [f["value"]] + (str(extra).split(", ") if extra else [])
 
 
 def _marks(rows: list[dict[str, Any]], columns: list[Column]) -> tuple[bool, bool]:

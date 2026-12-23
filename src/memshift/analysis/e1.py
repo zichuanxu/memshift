@@ -40,7 +40,8 @@ Cond = Callable[[Row], bool]
 # By fact-id prefix, following holdmem.checker.fallback's actual coverage (tests/test_nofb.py):
 # "rule" and "definition" items have a programmatic extractor, "norule" items return NO_RULE.
 ITEM_CLASSES = {
-    "rule": ("c.", "s.", "t.", "a.", "u.timezone"),  # structured fields; timezone from settings
+    # structured fields; timezone from settings; "p.": the point items of real records
+    "rule": ("c.", "s.", "t.", "a.", "p.", "u.timezone"),
     "definition": ("k.",),  # evaluated person definitions
     "norule": ("u.employer", "u.manager", "u.home_city", "u.diet", "u.commute"),  # free text
 }
@@ -83,6 +84,16 @@ HM_CELLS = (
     "holdmem_D1B0_upsert",
     "holdmem_D1sB0_upsert",
     "holdmem_D1sB0_refresh",
+    # detection rules written by a model, and the oracle key with writer-authored programs
+    "holdmem_D0B1_rule",
+    "holdmem_D1B1_rule",
+    "holdmem_D1sB1_rule",
+    "holdmem_D1sB1_gold",
+    # the same with value-checked programs
+    "holdmem_D1svB0",
+    "holdmem_D1svB1_source",
+    "holdmem_D1svB1_gold",
+    "holdmem_D1svB1_rule",
 )
 
 

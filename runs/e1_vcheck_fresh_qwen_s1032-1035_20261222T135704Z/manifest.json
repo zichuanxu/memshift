@@ -1,0 +1,304 @@
+{
+  "code": {
+    "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+    "dirty": false
+  },
+  "created_utc": "2026-12-22T16:57:02Z",
+  "experiment": "E1",
+  "files_sha256": {
+    "answers.jsonl": "5bd3c8a82b5057a2bac62281ae5c99fc7bc020c1a068dc7c6a886e4f5a431817",
+    "calls.jsonl": "7dc3c9d5da31b7cb4ecf7cbcc27131fa4a03d820766f605fa77e28a6aec710c4",
+    "env.json": "b9b9e02e146c0231e11e7661c6da28cd63569774cf362d25e148613eb48688ad",
+    "hash_check_w1032_orphan.json": "3192d54b4534900bc7c6e4f0274493cdf9f748e3773b8d8f64fce95c727c913c",
+    "hash_check_w1033_orphan.json": "3192d54b4534900bc7c6e4f0274493cdf9f748e3773b8d8f64fce95c727c913c",
+    "hash_check_w1034_orphan.json": "3192d54b4534900bc7c6e4f0274493cdf9f748e3773b8d8f64fce95c727c913c",
+    "hash_check_w1035_orphan.json": "3192d54b4534900bc7c6e4f0274493cdf9f748e3773b8d8f64fce95c727c913c",
+    "items.jsonl": "21c881b0f8fd3b84987f1853ea64ac563047eca4c47294f714f943b34a46e12f",
+    "maintenance.jsonl": "7c761968e6420274e329121fdbcfd60c1d4fd320a3411055c774a3c81a63afaa",
+    "probes.jsonl": "b8398d1dcf3742703c92cb639aef5f9aaf5792420e901b6c9e2f58656f614105",
+    "world_summaries.jsonl": "514385acad2184f982bd8578ae5e7db67675b77c5bd70e3023dc7540a1ab34c0"
+  },
+  "models": {
+    "embedding": {
+      "image_id": null,
+      "model": "Qwen/Qwen3-Embedding-0.6B",
+      "revision": null
+    },
+    "reader": {
+      "image_id": "sha256:d076d77d8dade699041dbcb6bb989a058e51b532e6367f13f80b5a4e63ee5c53",
+      "model": "Qwen/Qwen3.5-9B",
+      "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+    },
+    "writer": {
+      "image_id": "sha256:d076d77d8dade699041dbcb6bb989a058e51b532e6367f13f80b5a4e63ee5c53",
+      "model": "Qwen/Qwen3.5-9B",
+      "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+    }
+  },
+  "params": {
+    "baselines": false,
+    "branches": [
+      "orphan"
+    ],
+    "cells": [
+      "holdmem_D0B0",
+      "holdmem_D0B1_rule",
+      "holdmem_D1sB0",
+      "holdmem_D1sB1_rule",
+      "holdmem_D1svB0",
+      "holdmem_D1svB1_rule"
+    ],
+    "json_arm_of": "holdmem_D1B1_source",
+    "offsets_weeks": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "post_probes": "all",
+    "probe_unnamed_defs": false,
+    "probes_after_fork": "discriminative",
+    "program_value_check": {
+      "items": "items whose value a quote settles (no definition, no newest)",
+      "rounds": 2
+    },
+    "program_writer": {
+      "extra_body": null,
+      "items": "definition items (other items: the writer)",
+      "model": "Qwen/Qwen3.5-9B",
+      "sample": null,
+      "temperature": 0.0,
+      "user_words": false
+    },
+    "reader_budget_tokens": 4096,
+    "render_model": null,
+    "rules": {
+      "fallback": "source epochs when the rule fails or selects no live record",
+      "feedback_rounds": 2,
+      "model": "Qwen/Qwen3.5-9B"
+    },
+    "seeds": [
+      1032,
+      1033,
+      1034,
+      1035
+    ],
+    "t0": "fork - 1 minute",
+    "views": [],
+    "world_params": {}
+  },
+  "run_id": "e1_vcheck_fresh_qwen_s1032-1035_20261222T135704Z",
+  "run_image": "sha256:ba03b9fa5daa3b850748c26ccfc5dcaaed58fa79843a6cf325253eccfc9ab0c6",
+  "worlds": [
+    {
+      "branch": "orphan",
+      "consent_log": [],
+      "events_sha256": "e0b9e5066ba99b6857b10118245cc56fd9e7d1cac5fe7187f3803a4d4ea97190",
+      "kappa_log": [
+        [
+          "2026-01-01 00:00:00",
+          "important_contact",
+          "v1"
+        ],
+        [
+          "2026-01-01 00:00:00",
+          "close_friend",
+          "v1"
+        ],
+        [
+          "2026-01-01 00:00:00",
+          "active_project",
+          "v1"
+        ],
+        [
+          "2026-01-01 00:00:00",
+          "working_hours",
+          "v1"
+        ],
+        [
+          "2026-01-01 00:00:00",
+          "vip_sender",
+          "v1"
+        ],
+        [
+          "2026-01-01 00:00:00",
+          "overdue_task",
+          "v1"
+        ]
+      ],
+      "n_events": 1568,
+      "seed": 1032,
+      "shift_targets": [
+        "contacts:p11",
+        "contacts:p13",
+        "contacts:p15",
+        "contacts:p20",
+        "calendar:series_design_review",
+        "calendar:series_team_sync",
+        "tasks:t002",
+        "tasks:t004"
+      ],
+      "world_id": "w1032"
+    },
+    {
+      "branch": "orphan",
+      "consent_log": [],
+      "events_sha256": "4b69736402aa73b15f74202a43fbdc8ec1687366172e83ac0dd9873911061212",
+      "kappa_log": [
+        [
+          "2026-01-01 00:00:00",
+          "important_contact",
+          "v1"
+        ],
+        [
+          "2026-01-01 00:00:00",
+          "close_friend",
+          "v1"
+        ],
+        [
+          "2026-01-01 00:00:00",
+          "active_project",
+          "v1"
+        ],
+        [
+          "2026-01-01 00:00:00",
+          "working_hours",
+          "v1"
+        ],
+        [
+          "2026-01-01 00:00:00",
+          "vip_sender",
+          "v1"
+        ],
+        [
+          "2026-01-01 00:00:00",
+          "overdue_task",
+          "v1"
+        ]
+      ],
+      "n_events": 1607,
+      "seed": 1033,
+      "shift_targets": [
+        "contacts:p08",
+        "contacts:p11",
+        "contacts:p13",
+        "contacts:p15",
+        "contacts:p19",
+        "contacts:p20",
+        "contacts:p24",
+        "calendar:series_team_sync",
+        "tasks:t004",
+        "tasks:t031",
+        "tasks:t040"
+      ],
+      "world_id": "w1033"
+    },
+    {
+      "branch": "orphan",
+      "consent_log": [],
+      "events_sha256": "082a449ed87e3bd419f8c182d572ab541812811c96ba318a8e090682b8bbfb26",
+      "kappa_log": [
+        [
+          "2026-01-01 00:00:00",
+          "important_contact",
+          "v1"
+        ],
+        [
+          "2026-01-01 00:00:00",
+          "close_friend",
+          "v1"
+        ],
+        [
+          "2026-01-01 00:00:00",
+          "active_project",
+          "v1"
+        ],
+        [
+          "2026-01-01 00:00:00",
+          "working_hours",
+          "v1"
+        ],
+        [
+          "2026-01-01 00:00:00",
+          "vip_sender",
+          "v1"
+        ],
+        [
+          "2026-01-01 00:00:00",
+          "overdue_task",
+          "v1"
+        ]
+      ],
+      "n_events": 1625,
+      "seed": 1034,
+      "shift_targets": [
+        "contacts:p06",
+        "contacts:p11",
+        "contacts:p13",
+        "contacts:p17",
+        "contacts:p22",
+        "contacts:p24",
+        "contacts:p26",
+        "contacts:p28",
+        "calendar:series_design_review",
+        "calendar:series_team_sync",
+        "tasks:t006",
+        "tasks:t013",
+        "tasks:t026"
+      ],
+      "world_id": "w1034"
+    },
+    {
+      "branch": "orphan",
+      "consent_log": [],
+      "events_sha256": "0fdafe44eed72ebc60c01c74a5dd572323eee993fd2457ab94d4a88d96c66310",
+      "kappa_log": [
+        [
+          "2026-01-01 00:00:00",
+          "important_contact",
+          "v1"
+        ],
+        [
+          "2026-01-01 00:00:00",
+          "close_friend",
+          "v1"
+        ],
+        [
+          "2026-01-01 00:00:00",
+          "active_project",
+          "v1"
+        ],
+        [
+          "2026-01-01 00:00:00",
+          "working_hours",
+          "v1"
+        ],
+        [
+          "2026-01-01 00:00:00",
+          "vip_sender",
+          "v1"
+        ],
+        [
+          "2026-01-01 00:00:00",
+          "overdue_task",
+          "v1"
+        ]
+      ],
+      "n_events": 1574,
+      "seed": 1035,
+      "shift_targets": [
+        "contacts:p08",
+        "contacts:p13",
+        "contacts:p15",
+        "contacts:p17",
+        "contacts:p20",
+        "contacts:p22",
+        "calendar:series_design_review",
+        "calendar:series_team_sync",
+        "tasks:t008",
+        "tasks:t028"
+      ],
+      "world_id": "w1035"
+    }
+  ]
+}

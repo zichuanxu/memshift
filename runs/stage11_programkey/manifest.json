@@ -1,0 +1,533 @@
+{
+  "run_id": "stage11_programkey",
+  "experiment": "merged-programkey",
+  "created_utc": "2026-12-22T20:52:41Z",
+  "analysis_code": {
+    "module": "memshift.analysis.rules",
+    "sha256": "8daea8b70784a667464a6dca3b1a73bebce7859ca39c1b0872bd447fedb1ac31"
+  },
+  "note": "one memshift.analysis.rules output per model (ds: DeepSeek V4.1 Flash, qw: Qwen3.5-9B) and data (syn: test worlds, git: GitHub issues, enr: Enron e-mails, rep: replication worlds); no model call",
+  "files_sha256": {
+    "analysis/ds_syn.json": "f7a0119cc6d63c22b34e68979225bdd5f2227ff1dd81af2fe46f6920b5076f1b",
+    "analysis/ds_git.json": "402c6ae7e42c1566cad0d1a1b24784e73b5aedca4bb5e9db8fb6f201d3a3ece3",
+    "analysis/ds_enr.json": "2af94e7ffd8a3623c08c9e887024b8a3376a1f3484153f76576d7dcf0ad07ae4",
+    "analysis/qw_syn.json": "91597002d8b5f18a4d4f5adcf2cc89738b682e4e00846d958bd98e15ed048971",
+    "analysis/qw_git.json": "de07c6b42f9c5d66e99bfda6d64436711f32e5190bef43a4c75153d8807cdee1",
+    "analysis/qw_enr.json": "41865c03151d002797c43dd545ef2e7a204cae400e2c3cc91cf374cfcb3f3bc4",
+    "analysis/qw_rep.json": "87297396200fe208107a6fcd336a3ca2a0c08d8784e80e341c7031264619da09"
+  },
+  "sources": [
+    {
+      "block": "ds_syn",
+      "code": {
+        "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "de68f39f3df1e1d95679cf744e8f8ccdae6f0d4d47d9d288b89894c4c8a4680f",
+      "run_id": "e1_vcheck_test_ds_s1000-1003_20261222T140130Z",
+      "worlds": [
+        "w1000",
+        "w1001",
+        "w1002",
+        "w1003"
+      ]
+    },
+    {
+      "block": "ds_syn",
+      "code": {
+        "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "64f574840dc902b3a7646c7d9f3fe105653ca3b4a16b6815632a2cbb029443ae",
+      "run_id": "e1_vcheck_test_ds_s1004-1007_20261222T140132Z",
+      "worlds": [
+        "w1004",
+        "w1005",
+        "w1006",
+        "w1007"
+      ]
+    },
+    {
+      "block": "ds_syn",
+      "code": {
+        "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "e0628d701190831ffcd9802e86f8380e9576af270451c316b5e6dd332bbe64ea",
+      "run_id": "e1_vcheck_test_ds_s1008-1011_20261222T140134Z",
+      "worlds": [
+        "w1008",
+        "w1009",
+        "w1010",
+        "w1011"
+      ]
+    },
+    {
+      "block": "ds_syn",
+      "code": {
+        "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "2d381e2464c4e795e7cc052d50bf79812e4710ec9528547b3633d024610c6414",
+      "run_id": "e1_vcheck_test_ds_s1012-1015_20261222T140136Z",
+      "worlds": [
+        "w1012",
+        "w1013",
+        "w1014",
+        "w1015"
+      ]
+    },
+    {
+      "block": "ds_syn",
+      "code": {
+        "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "fb920b4d810e74cea50fcbd8ba99d2a9ecc1beeff94852fd164be9b071d3ee9c",
+      "run_id": "e1_vcheck_test_ds_s1016-1019_20261222T140138Z",
+      "worlds": [
+        "w1016",
+        "w1017",
+        "w1018",
+        "w1019"
+      ]
+    },
+    {
+      "block": "ds_git",
+      "code": {
+        "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "b31d77656430afeeec72c72608947b839e2e057323821510bda1a9bc2ee82ccc",
+      "run_id": "e1_vcheck_real_github_ds_s10-13_20261222T140135Z",
+      "worlds": [
+        "github10",
+        "github11",
+        "github12",
+        "github13"
+      ]
+    },
+    {
+      "block": "ds_git",
+      "code": {
+        "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "85080f54f27166ca6a5a1723f26d70fe4603998ad98e5a033f5abcc0e5c6cc39",
+      "run_id": "e1_vcheck_real_github_ds_s2-5_20261222T140131Z",
+      "worlds": [
+        "github02",
+        "github03",
+        "github04",
+        "github05"
+      ]
+    },
+    {
+      "block": "ds_git",
+      "code": {
+        "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "c9a16c94d6d97646d309ff95dea30ce7ca6aff291d79508803059cafce0290af",
+      "run_id": "e1_vcheck_real_github_ds_s6-9_20261222T140132Z",
+      "worlds": [
+        "github06",
+        "github07",
+        "github08",
+        "github09"
+      ]
+    },
+    {
+      "block": "ds_enr",
+      "code": {
+        "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "53542f8d5a21d391c8ad4b14559d68e402ec0f81adc0d8065d33f494a7591e7d",
+      "run_id": "e1_vcheck_real_enron_ds_s10-13_20261222T140135Z",
+      "worlds": [
+        "enron10",
+        "enron11",
+        "enron12",
+        "enron13"
+      ]
+    },
+    {
+      "block": "ds_enr",
+      "code": {
+        "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "217878f966c867fab5af8deec6013770ca98efcfd52cbba4211ba6c397362faf",
+      "run_id": "e1_vcheck_real_enron_ds_s2-5_20261222T140131Z",
+      "worlds": [
+        "enron02",
+        "enron03",
+        "enron04",
+        "enron05"
+      ]
+    },
+    {
+      "block": "ds_enr",
+      "code": {
+        "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "fd393a501c5672a6a8a283a572d2f6e039d759d454bca104e00ed1307841a311",
+      "run_id": "e1_vcheck_real_enron_ds_s6-9_20261222T140133Z",
+      "worlds": [
+        "enron06",
+        "enron07",
+        "enron08",
+        "enron09"
+      ]
+    },
+    {
+      "block": "qw_syn",
+      "code": {
+        "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "4c9b160ee71ce6c01cb8a1478d33fa2fecf785f0f02a88150a0e9a52080354e3",
+      "run_id": "e1_vcheck_test_qwen_s1000-1003_20261222T135700Z",
+      "worlds": [
+        "w1000",
+        "w1001",
+        "w1002",
+        "w1003"
+      ]
+    },
+    {
+      "block": "qw_syn",
+      "code": {
+        "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "4b30b881c00645cf46fe7f6a8d0f7281ce8f787bbe32d365b85c4a7d270c3aaa",
+      "run_id": "e1_vcheck_test_qwen_s1004-1007_20261222T135700Z",
+      "worlds": [
+        "w1004",
+        "w1005",
+        "w1006",
+        "w1007"
+      ]
+    },
+    {
+      "block": "qw_syn",
+      "code": {
+        "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "8ddc7b393c3ede4b048dcd546e154cd4ec35d542348e2a10082ddae0505bd85f",
+      "run_id": "e1_vcheck_test_qwen_s1008-1011_20261222T135702Z",
+      "worlds": [
+        "w1008",
+        "w1009",
+        "w1010",
+        "w1011"
+      ]
+    },
+    {
+      "block": "qw_syn",
+      "code": {
+        "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "1e41269c7cfe8b72492a55a967f34906ff28a2e79f34703b5b5da0bcfd88654b",
+      "run_id": "e1_vcheck_test_qwen_s1012-1015_20261222T135704Z",
+      "worlds": [
+        "w1012",
+        "w1013",
+        "w1014",
+        "w1015"
+      ]
+    },
+    {
+      "block": "qw_syn",
+      "code": {
+        "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "77d2ea92225dfb7cb7284f48240d7881084a9f9b409f79d3bc43868fcf9ae42d",
+      "run_id": "e1_vcheck_test_qwen_s1016-1019_20261222T135706Z",
+      "worlds": [
+        "w1016",
+        "w1017",
+        "w1018",
+        "w1019"
+      ]
+    },
+    {
+      "block": "qw_git",
+      "code": {
+        "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "3638486f65a80993c3a9fc089a07c733c905b73f44db139ccdd56fa3dcc1bdda",
+      "run_id": "e1_vcheck_real_github_qwen_s10-13_20261222T171840Z",
+      "worlds": [
+        "github10",
+        "github11",
+        "github12",
+        "github13"
+      ]
+    },
+    {
+      "block": "qw_git",
+      "code": {
+        "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "abc7c59fd8fdad22b3a1ecd3f898cc7cc6b3903dd3a4ad6627f2af82aab56128",
+      "run_id": "e1_vcheck_real_github_qwen_s2-5_20261222T171836Z",
+      "worlds": [
+        "github02",
+        "github03",
+        "github04",
+        "github05"
+      ]
+    },
+    {
+      "block": "qw_git",
+      "code": {
+        "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "a7193b4ae0c6826405211a4e0f6d1f686604559ab2784357d57e9f6922e282a1",
+      "run_id": "e1_vcheck_real_github_qwen_s6-9_20261222T171838Z",
+      "worlds": [
+        "github06",
+        "github07",
+        "github08",
+        "github09"
+      ]
+    },
+    {
+      "block": "qw_enr",
+      "code": {
+        "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "c3f081a2f97a32ea9adbbe0166c7b1bb008be15851ea829636d857e108a2bd0d",
+      "run_id": "e1_vcheck_real_enron_qwen_s10-13_20261222T185612Z",
+      "worlds": [
+        "enron10",
+        "enron11",
+        "enron12",
+        "enron13"
+      ]
+    },
+    {
+      "block": "qw_enr",
+      "code": {
+        "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "aed3514fc5226c3c3b3eb1d16909db1a48d05d3b4260ab74ef213e483c6bd174",
+      "run_id": "e1_vcheck_real_enron_qwen_s2-5_20261222T185608Z",
+      "worlds": [
+        "enron02",
+        "enron03",
+        "enron04",
+        "enron05"
+      ]
+    },
+    {
+      "block": "qw_enr",
+      "code": {
+        "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "e4aa7f5dbb8f879ad84a2421e32cfae7cc141179605592479a60b3019f61775f",
+      "run_id": "e1_vcheck_real_enron_qwen_s6-9_20261222T185610Z",
+      "worlds": [
+        "enron06",
+        "enron07",
+        "enron08",
+        "enron09"
+      ]
+    },
+    {
+      "block": "qw_rep",
+      "code": {
+        "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "4157f070723506df0c7049609b79073bbba7092e6201c5097477989bce69e546",
+      "run_id": "e1_vcheck_fresh_qwen_s1020-1023_20261222T135701Z",
+      "worlds": [
+        "w1020",
+        "w1021",
+        "w1022",
+        "w1023"
+      ]
+    },
+    {
+      "block": "qw_rep",
+      "code": {
+        "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "a2678b733ee52090f90132c356fe28a0511aa25c76030d175db043ab08c38a32",
+      "run_id": "e1_vcheck_fresh_qwen_s1024-1027_20261222T135700Z",
+      "worlds": [
+        "w1024",
+        "w1025",
+        "w1026",
+        "w1027"
+      ]
+    },
+    {
+      "block": "qw_rep",
+      "code": {
+        "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "504bf3e9fb1bfb5ff7337c051700a16e48ab1380b2837a1201444f5ec9f13993",
+      "run_id": "e1_vcheck_fresh_qwen_s1028-1031_20261222T135702Z",
+      "worlds": [
+        "w1028",
+        "w1029",
+        "w1030",
+        "w1031"
+      ]
+    },
+    {
+      "block": "qw_rep",
+      "code": {
+        "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "6ce62f7fadc31e13dfdd1d23e8eac50e4faa5c3ab9cf756e9bd1ba5d6deb1ed2",
+      "run_id": "e1_vcheck_fresh_qwen_s1032-1035_20261222T135704Z",
+      "worlds": [
+        "w1032",
+        "w1033",
+        "w1034",
+        "w1035"
+      ]
+    },
+    {
+      "block": "qw_rep",
+      "code": {
+        "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "5691b9cedd9f23492765959386427ad04307863b3b1dc5cec217df624a206a8a",
+      "run_id": "e1_vcheck_fresh_qwen_s1036-1039_20261222T135706Z",
+      "worlds": [
+        "w1036",
+        "w1037",
+        "w1038",
+        "w1039"
+      ]
+    },
+    {
+      "block": "qw_rep",
+      "code": {
+        "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "aac640db82796776546daf323dbb591251c9369f9cf574d54c6ed06c2295f141",
+      "run_id": "e1_vcheck_freshsd_qwen_s1020-1023_20261222T191655Z",
+      "worlds": [
+        "w1020",
+        "w1021",
+        "w1022",
+        "w1023"
+      ]
+    },
+    {
+      "block": "qw_rep",
+      "code": {
+        "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "5c82ad21a8f2c84b7996dd33b62fd94594b0c63a141a61813b3d735f4020d4f3",
+      "run_id": "e1_vcheck_freshsd_qwen_s1024-1027_20261222T191656Z",
+      "worlds": [
+        "w1024",
+        "w1025",
+        "w1026",
+        "w1027"
+      ]
+    },
+    {
+      "block": "qw_rep",
+      "code": {
+        "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "9e55b114c6857cf6ce8cc033eec17eeb6e5c6154310b382cbaba9ce545fc6cff",
+      "run_id": "e1_vcheck_freshsd_qwen_s1028-1031_20261222T191659Z",
+      "worlds": [
+        "w1028",
+        "w1029",
+        "w1030",
+        "w1031"
+      ]
+    },
+    {
+      "block": "qw_rep",
+      "code": {
+        "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "eb93e6525e1960e167be311a0962f9fa0edd62e965679ac0a7995fcccce96945",
+      "run_id": "e1_vcheck_freshsd_qwen_s1032-1035_20261222T191701Z",
+      "worlds": [
+        "w1032",
+        "w1033",
+        "w1034",
+        "w1035"
+      ]
+    },
+    {
+      "block": "qw_rep",
+      "code": {
+        "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+        "dirty": false
+      },
+      "experiment": "E1",
+      "manifest_sha256": "a35c49dbc50d43b0b03f2e4a5e3ee7b82bc7daecd96331ba5cc24ecf86206fc1",
+      "run_id": "e1_vcheck_freshsd_qwen_s1036-1039_20261222T191703Z",
+      "worlds": [
+        "w1036",
+        "w1037",
+        "w1038",
+        "w1039"
+      ]
+    }
+  ]
+}

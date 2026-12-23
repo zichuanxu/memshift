@@ -7,7 +7,7 @@ paper's tables are generated from the JSON files, so no table cell is typed by h
 
 | File | Contents | Read by |
 |---|---|---|
-| `system_audit.json` | 30 systems placed on the (D, B) grid. One record per system: name, short name, group, owner and a note on the owner, the value of D and of B with its basis (documented, code, paper or inferred, alone or combined) and reason, the components of the system's key (`B_key_components`), and the evidence that supports the placement (id, kind, pointer, access date, note). 21 rows (16 systems and our five cells) form the paper's audit table; 9 come from an earlier starting audit (`group` "extra (starting audit)"). | `memshift.analysis.audit_table` (paper Table 10) |
+| `system_audit.json` | 30 systems placed on the (D, B) grid. One record per system: name, short name, group, owner and a note on the owner, the value of D and of B with its basis (documented, code, paper or inferred, alone or combined) and reason, the components of the system's key (`B_key_components`), and the evidence that supports the placement (id, kind, pointer, access date, note). 21 rows (16 systems and our five cells) form the paper's audit table; 9 come from an earlier starting audit (`group` "extra (starting audit)"). | `memshift.analysis.audit_table` (paper Table 9) |
 
 Upstream code and documentation are cited by repository path at a fixed commit, for example
 `docs/platform/platform-vs-oss.mdx @94c3fe9…` in Mem0's repository. Files of this repository are

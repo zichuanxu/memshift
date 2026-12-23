@@ -119,11 +119,11 @@ def test_overview_native_levels_equal_the_native_analysis(
 
 @pytest.mark.paper
 def test_the_results_text_states_the_native_block_item_counts() -> None:
-    """The Results' note on the overview's native block (moved there from the caption): the rows
-    share the worlds but not all scored items, as the data show (the native systems have fewer
-    item-times than the cells after a deletion only, and the baselines on Stability only). That
-    the rows are scored on the half of the items not used to infer a label is said once, in the
-    block's banner."""
+    """The note on the overview's native block, in the text that introduces the overview at the
+    start of Appendix F: the rows share the worlds but not all scored items, as the data show (the
+    native systems have fewer item-times than the cells after a deletion only, and the baselines on
+    Stability only). That the rows are scored on the half of the items not used to infer a label is
+    said once, in the block's banner."""
     n = pe.load(ROOT, SOURCES)["n"]
     for key, _ in pe.NATIVE_SYSTEMS:
         for comp, c in n["explore_native_null"]["systems"][key]["comparisons"].items():
@@ -132,7 +132,7 @@ def test_the_results_text_states_the_native_block_item_counts() -> None:
             assert (c["native"]["n_items"] < cells) == comp.startswith("orphan:")
             for base in ("zero", "rag", "oracle"):
                 assert (refs[base]["n_items"] < cells) == comp.endswith(":Stability")
-    text = " ".join((ROOT / "paper" / "sections" / "results.tex").read_text().split())
+    text = " ".join((ROOT / "paper" / "appendix" / "app_results.tex").read_text().split())
     assert "scored on the half of the items" not in text
     banner = "scored on the half of the items not used to infer the settings"
     assert banner in pe.tab_overview(pe.load(ROOT, SOURCES)).split(r"\label{tab:overview}")[1]
@@ -256,6 +256,10 @@ def test_model_table_lists_size_context_and_roles_and_notes_the_reasoning() -> N
         "programs) and gpt-oss-20b (effort low)."
     ) in notes
     assert "---: not disclosed." in notes  # the size of a Claude model
+    assert "OpenRouter" not in notes  # named only where a run used it
+    hosted = pe.tab_models([_model_run({"writer": pe.DEEPSEEK, "reader": pe.DEEPSEEK}, {}, [])])
+    assert r"\citep{deepseek_v4_1_2026} & 552B & 1,048,576 & writer, reader \\" in hosted
+    assert "DeepSeek V4.1 Flash, also open-weight, runs in FP8 at DeepInfra" in hosted
 
 
 def test_model_size_reads_the_repository_id() -> None:

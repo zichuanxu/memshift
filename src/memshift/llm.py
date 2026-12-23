@@ -17,6 +17,15 @@ Rate limits (429), overload (529), 5xx and connection errors are retried with ba
 (MEMSHIFT_CLAUDE_CONCURRENCY, default 8). The cache row of an API response also keeps the response
 id, served model, `stop_reason`, raw `usage` and time.
 
+A base URL on openrouter.ai takes the key from OPENROUTER_API_KEY, or from the file that
+MEMSHIFT_OPENROUTER_KEY_FILE names. `default_extra_body` pins one host for these models (no fallback
+to another host), so a run is served by one deployment. Every reply's cost is appended to the ledger
+MEMSHIFT_OPENROUTER_LEDGER (JSON lines, shared by concurrent processes), and no request is sent once
+the ledger reaches MEMSHIFT_OPENROUTER_CAP US dollars; both variables are required. (A request that
+times out may be billed without an entry, so the ledger is a lower bound.) Rate limits, 5xx
+and connection errors are retried with backoff. The cache row keeps the response id, host, served
+model and raw usage.
+
 Top-level request keys starting with `memshift_` (e.g. `memshift_sample`) enter the cache key but
 are removed before the request is sent, on both paths. On the Anthropic path `seed` (which E1's
 second ingestion adds to every writer's extras) is handled the same way, and a `temperature` or
@@ -33,6 +42,7 @@ online path would, so a rerun without the variable finds every response in the c
 from __future__ import annotations
 
 import contextlib
+import copy
 import json
 import logging
 import os
@@ -58,6 +68,13 @@ _LOG = logging.getLogger(__name__)
 ANTHROPIC_URL = "https://api.anthropic.com"
 ANTHROPIC_VERSION = "2023-06-01"
 CLAUDE_CONCURRENCY = 8
+OPENROUTER_ATTEMPTS = 8
+OPENROUTER_PINNED: dict[str, Any] = {
+    "only": ["deepinfra/fp8"],
+    "allow_fallbacks": False,
+    "data_collection": "deny",
+    "require_parameters": True,
+}
 CLAUDE_ATTEMPTS = 8
 _RETRY_STATUS = frozenset({429, 500, 502, 503, 504, 529})
 # a monthly spend cap also answers 429, without retry-after, until the month ends: not retried
@@ -221,6 +238,62 @@ class AnthropicError(RuntimeError):
         self.request_id = request_id
 
 
+def openrouter_key() -> str:
+    path = os.environ.get("MEMSHIFT_OPENROUTER_KEY_FILE")
+    key = Path(path).read_text().strip() if path else os.environ.get("OPENROUTER_API_KEY")
+    if not key:
+        raise RuntimeError("set OPENROUTER_API_KEY or MEMSHIFT_OPENROUTER_KEY_FILE")
+    return key
+
+
+class SpendingCapError(RuntimeError):
+    pass
+
+
+class SpendLedger:
+    """The cost of every OpenRouter reply in one append-only file that concurrent processes share,
+    and the cap on their sum."""
+
+    def __init__(self, path: Path, cap: float):
+        self.path = path
+        self.cap = cap
+        self._offset = 0
+        self._total = 0.0
+        self._lock = threading.Lock()
+
+    @classmethod
+    def from_env(cls) -> SpendLedger:
+        path = os.environ.get("MEMSHIFT_OPENROUTER_LEDGER")
+        cap = os.environ.get("MEMSHIFT_OPENROUTER_CAP")
+        if not path or not cap:
+            raise RuntimeError("set MEMSHIFT_OPENROUTER_LEDGER and MEMSHIFT_OPENROUTER_CAP")
+        return cls(Path(path), float(cap))
+
+    def total(self) -> float:
+        """The sum of all costs written so far, by any process."""
+        with self._lock:
+            if self.path.exists():
+                with self.path.open("rb") as f:
+                    f.seek(self._offset)
+                    data = f.read()
+                done = data.rfind(b"\n") + 1  # a line being written is read next time
+                self._total += sum(json.loads(line)["cost"] for line in data[:done].splitlines())
+                self._offset += done
+            return self._total
+
+    def check(self) -> None:
+        if (spent := self.total()) >= self.cap:
+            raise SpendingCapError(f"OpenRouter spending {spent:.2f} reached the cap {self.cap}")
+
+    def add(self, row: dict[str, Any]) -> None:
+        line = (json.dumps(row) + "\n").encode()
+        fd = os.open(self.path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o644)
+        try:
+            os.write(fd, line)
+        finally:
+            os.close(fd)
+
+
 def default_extra_body(model: str) -> dict[str, Any]:
     """Request extras that turn reasoning off (or to its minimum) for each served family: the
     Qwen-lineage (incl. MiMo) and Gemma 4 templates read `enable_thinking` (both default to
@@ -234,6 +307,8 @@ def default_extra_body(model: str) -> dict[str, Any]:
         return {}
     if model.startswith("openai/gpt-oss"):
         return {"reasoning_effort": "low"}
+    if model.startswith("deepseek/"):  # OpenRouter
+        return {"reasoning": {"enabled": False}, "provider": copy.deepcopy(OPENROUTER_PINNED)}
     return {"chat_template_kwargs": {"enable_thinking": False}}
 
 
@@ -291,6 +366,8 @@ class LLMClient:
         self.api = "anthropic" if is_claude(model) else "openai"
         self.base_urls = [u.rstrip("/") for u in base_url.split("|") if u]
         self._rr = 0
+        self.openrouter = any("openrouter.ai" in u for u in self.base_urls)
+        self._ledger = SpendLedger.from_env() if self.openrouter else None
         self.model = model
         self.cache = ResponseCache(cache_path)
         self.max_workers = max_workers
@@ -405,6 +482,8 @@ class LLMClient:
     def _post(self, body: dict[str, Any], key: str) -> LLMResult:
         if getattr(self, "api", "openai") == "anthropic":  # stand-ins without .api use OpenAI
             return self._post_anthropic(body, key)
+        if getattr(self, "openrouter", False):
+            return self._post_openrouter(body, key)
         last: Exception | None = None
         for attempt in range(4):
             t0 = time.perf_counter()
@@ -431,6 +510,60 @@ class LLMClient:
                     raise
                 time.sleep(2.0 * (attempt + 1))
         raise RuntimeError(f"LLM request failed after retries: {last}")
+
+    def _post_openrouter(self, body: dict[str, Any], key: str) -> LLMResult:
+        ledger = self._ledger
+        assert ledger is not None
+        headers = {"Authorization": f"Bearer {openrouter_key()}"}
+        last: Any = None
+        for attempt in range(OPENROUTER_ATTEMPTS):
+            if attempt:
+                time.sleep(min(60.0, 2.0**attempt) * (0.5 + random.random()))
+            ledger.check()
+            t0 = time.perf_counter()
+            try:
+                r = self._http.post(
+                    f"{self._next_url()}/chat/completions", json=_wire(body), headers=headers
+                )
+            except httpx.HTTPError as exc:
+                last = exc
+                continue
+            if r.status_code in _RETRY_STATUS:
+                last = f"HTTP {r.status_code}"
+                continue
+            if r.status_code != 200:
+                raise RuntimeError(f"OpenRouter HTTP {r.status_code}: {r.text[:300]}")
+            data = r.json()
+            choice = (data.get("choices") or [{}])[0]
+            usage = data.get("usage") or {}
+            meta = {k: data.get(k) for k in ("id", "model", "provider")}
+            tokens = (
+                int(usage.get("prompt_tokens") or 0),
+                int(usage.get("completion_tokens") or 0),
+            )
+            cost = float(usage.get("cost") or 0.0)
+            ledger.add({"cost": cost, "in": tokens[0], "out": tokens[1], **meta})
+            if choice.get("finish_reason") in (None, "error") or "message" not in choice:
+                last = f"no reply: {str(data.get('error') or choice.get('error'))[:200]}"
+                continue
+            text = _THINK_RE.sub("", choice["message"].get("content") or "").strip()
+            if not text and choice["finish_reason"] != "length":  # never cached
+                last = f"empty reply ({choice['finish_reason']})"
+                continue
+            with self._log_lock:
+                self._api_meta[key] = {**meta, "usage": usage}
+            return LLMResult(
+                text=text,
+                prompt_tokens=tokens[0],
+                completion_tokens=tokens[1],
+                latency_s=time.perf_counter() - t0,
+                cached=False,
+                finish_reason=str(choice["finish_reason"]),
+                key=key,
+            )
+        raise RuntimeError(
+            f"OpenRouter request failed after {OPENROUTER_ATTEMPTS} attempts: {last}"
+        )
 
     def _post_anthropic(self, body: dict[str, Any], key: str) -> LLMResult:
         headers = {

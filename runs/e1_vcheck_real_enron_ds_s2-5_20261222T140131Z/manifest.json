@@ -1,0 +1,515 @@
+{
+  "code": {
+    "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+    "dirty": false
+  },
+  "created_utc": "2026-12-22T14:20:12Z",
+  "experiment": "E1",
+  "files_sha256": {
+    "answers.jsonl": "e5ca8c739f5e85b2c365e90f1a337a9ce75376fc079fc691a582d27504f9e60e",
+    "calls.jsonl": "93e65d6095eec39f77128eab9b87e404e5c1a15ed0b17a74d9e3b0affa786add",
+    "env.json": "fd848a08252dfeda8f5a520f692cd912ff56fbd49c7715b0b12a54b42832918b",
+    "hash_check_enron02_def.json": "493a5dbb2c7b4a32531124acd0dde5044a9877125e40d0bdc247b61e3695d87b",
+    "hash_check_enron02_natural.json": "493a5dbb2c7b4a32531124acd0dde5044a9877125e40d0bdc247b61e3695d87b",
+    "hash_check_enron03_def.json": "493a5dbb2c7b4a32531124acd0dde5044a9877125e40d0bdc247b61e3695d87b",
+    "hash_check_enron03_natural.json": "493a5dbb2c7b4a32531124acd0dde5044a9877125e40d0bdc247b61e3695d87b",
+    "hash_check_enron04_def.json": "493a5dbb2c7b4a32531124acd0dde5044a9877125e40d0bdc247b61e3695d87b",
+    "hash_check_enron04_natural.json": "493a5dbb2c7b4a32531124acd0dde5044a9877125e40d0bdc247b61e3695d87b",
+    "hash_check_enron05_def.json": "493a5dbb2c7b4a32531124acd0dde5044a9877125e40d0bdc247b61e3695d87b",
+    "hash_check_enron05_natural.json": "493a5dbb2c7b4a32531124acd0dde5044a9877125e40d0bdc247b61e3695d87b",
+    "items.jsonl": "effc8fd13beb224e9838748a501ad6448e26f3b433dfc6e794e02e7385504eec",
+    "maintenance.jsonl": "14af5229834000141a21f6d4a7e07d9681e26f842877eeceb9fcae9243ef457c",
+    "probes.jsonl": "936f9e800bef78e90999a91ae0be3f2e8138011cc9b0f2ec085169515a205380",
+    "world_summaries.jsonl": "49560097b8291e58bf583a23d6a6e102572d71789eec42f5ac9bf4170320e89d"
+  },
+  "models": {
+    "embedding": {
+      "image_id": null,
+      "model": "Qwen/Qwen3-Embedding-0.6B",
+      "revision": null
+    },
+    "reader": {
+      "image_id": null,
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "revision": null
+    },
+    "writer": {
+      "image_id": null,
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "revision": null
+    }
+  },
+  "params": {
+    "baselines": false,
+    "branches": [
+      "natural",
+      "def"
+    ],
+    "cells": [
+      "holdmem_D0B0",
+      "holdmem_D0B1_source",
+      "holdmem_D0B1_gold",
+      "holdmem_D0B1_rule",
+      "holdmem_D1B0",
+      "holdmem_D1B1_source",
+      "holdmem_D1B1_gold",
+      "holdmem_D1B1_rule",
+      "holdmem_D1sB0",
+      "holdmem_D1sB1_source",
+      "holdmem_D1sB1_gold",
+      "holdmem_D1sB1_rule",
+      "holdmem_D1svB0",
+      "holdmem_D1svB1_source",
+      "holdmem_D1svB1_rule"
+    ],
+    "json_arm_of": "holdmem_D1B1_source",
+    "offsets_weeks": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "post_probes": "all",
+    "probe_unnamed_defs": false,
+    "probes_after_fork": "discriminative",
+    "program_value_check": {
+      "items": "items whose value a quote settles (no definition, no newest)",
+      "rounds": 2
+    },
+    "program_writer": {
+      "extra_body": null,
+      "flat": true,
+      "items": "definition items (other items: the writer)",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "sample": null,
+      "temperature": 0.0,
+      "user_words": false
+    },
+    "reader_budget_tokens": 4096,
+    "render_model": null,
+    "rules": {
+      "fallback": "source epochs when the rule fails or selects no live record",
+      "feedback_rounds": 2,
+      "model": "deepseek/deepseek-v4.1-flash-1214"
+    },
+    "seeds": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "t0": "fork - 1 minute",
+    "views": [],
+    "world_params": {
+      "real": "enron"
+    }
+  },
+  "run_id": "e1_vcheck_real_enron_ds_s2-5_20261222T140131Z",
+  "run_image": "sha256:ba03b9fa5daa3b850748c26ccfc5dcaaed58fa79843a6cf325253eccfc9ab0c6",
+  "worlds": [
+    {
+      "branch": "natural",
+      "consent_log": [],
+      "events_sha256": "8e9006e77995f5284d86d0edb20d2eeaf8c45fbbc444c16918e2ba5597eb5ba3",
+      "kappa_log": [
+        [
+          "2000-09-04 00:00:00",
+          "r_frequent_sender",
+          "v1"
+        ],
+        [
+          "2000-09-04 00:00:00",
+          "r_after_hours_sender",
+          "v1"
+        ],
+        [
+          "2000-09-04 00:00:00",
+          "r_weekend_sender",
+          "v1"
+        ],
+        [
+          "2000-09-04 00:00:00",
+          "r_direct_sender",
+          "v1"
+        ],
+        [
+          "2000-09-04 00:00:00",
+          "r_active_thread",
+          "v1"
+        ],
+        [
+          "2000-09-04 00:00:00",
+          "r_awaiting_reply",
+          "v1"
+        ]
+      ],
+      "n_events": 3122,
+      "seed": 7002,
+      "shift_targets": null,
+      "world_id": "enron02"
+    },
+    {
+      "branch": "def",
+      "consent_log": [],
+      "events_sha256": "8e9006e77995f5284d86d0edb20d2eeaf8c45fbbc444c16918e2ba5597eb5ba3",
+      "kappa_log": [
+        [
+          "2000-09-04 00:00:00",
+          "r_frequent_sender",
+          "v1"
+        ],
+        [
+          "2000-09-04 00:00:00",
+          "r_after_hours_sender",
+          "v1"
+        ],
+        [
+          "2000-09-04 00:00:00",
+          "r_weekend_sender",
+          "v1"
+        ],
+        [
+          "2000-09-04 00:00:00",
+          "r_direct_sender",
+          "v1"
+        ],
+        [
+          "2000-09-04 00:00:00",
+          "r_active_thread",
+          "v1"
+        ],
+        [
+          "2000-09-04 00:00:00",
+          "r_awaiting_reply",
+          "v1"
+        ],
+        [
+          "2001-03-05 00:00:00",
+          "r_after_hours_sender",
+          "v2"
+        ],
+        [
+          "2001-03-05 00:00:00",
+          "r_direct_sender",
+          "v2"
+        ],
+        [
+          "2001-03-05 00:00:00",
+          "r_frequent_sender",
+          "v2"
+        ]
+      ],
+      "n_events": 3122,
+      "seed": 7002,
+      "shift_targets": [
+        "r_after_hours_sender",
+        "r_direct_sender",
+        "r_frequent_sender"
+      ],
+      "world_id": "enron02"
+    },
+    {
+      "branch": "natural",
+      "consent_log": [],
+      "events_sha256": "6e8218115d90aabaf5c40c057ce6ef77e59e28ba5078143e1bb5c201c4d07180",
+      "kappa_log": [
+        [
+          "2000-10-02 00:00:00",
+          "r_frequent_sender",
+          "v1"
+        ],
+        [
+          "2000-10-02 00:00:00",
+          "r_after_hours_sender",
+          "v1"
+        ],
+        [
+          "2000-10-02 00:00:00",
+          "r_weekend_sender",
+          "v1"
+        ],
+        [
+          "2000-10-02 00:00:00",
+          "r_direct_sender",
+          "v1"
+        ],
+        [
+          "2000-10-02 00:00:00",
+          "r_active_thread",
+          "v1"
+        ],
+        [
+          "2000-10-02 00:00:00",
+          "r_awaiting_reply",
+          "v1"
+        ]
+      ],
+      "n_events": 3936,
+      "seed": 7003,
+      "shift_targets": null,
+      "world_id": "enron03"
+    },
+    {
+      "branch": "def",
+      "consent_log": [],
+      "events_sha256": "6e8218115d90aabaf5c40c057ce6ef77e59e28ba5078143e1bb5c201c4d07180",
+      "kappa_log": [
+        [
+          "2000-10-02 00:00:00",
+          "r_frequent_sender",
+          "v1"
+        ],
+        [
+          "2000-10-02 00:00:00",
+          "r_after_hours_sender",
+          "v1"
+        ],
+        [
+          "2000-10-02 00:00:00",
+          "r_weekend_sender",
+          "v1"
+        ],
+        [
+          "2000-10-02 00:00:00",
+          "r_direct_sender",
+          "v1"
+        ],
+        [
+          "2000-10-02 00:00:00",
+          "r_active_thread",
+          "v1"
+        ],
+        [
+          "2000-10-02 00:00:00",
+          "r_awaiting_reply",
+          "v1"
+        ],
+        [
+          "2001-04-02 00:00:00",
+          "r_active_thread",
+          "v2"
+        ],
+        [
+          "2001-04-02 00:00:00",
+          "r_direct_sender",
+          "v2"
+        ],
+        [
+          "2001-04-02 00:00:00",
+          "r_frequent_sender",
+          "v2"
+        ]
+      ],
+      "n_events": 3936,
+      "seed": 7003,
+      "shift_targets": [
+        "r_active_thread",
+        "r_direct_sender",
+        "r_frequent_sender"
+      ],
+      "world_id": "enron03"
+    },
+    {
+      "branch": "natural",
+      "consent_log": [],
+      "events_sha256": "6884955c385ad5502dc4328176e755f2adde59e55547bde945d7d3ea25893f3f",
+      "kappa_log": [
+        [
+          "2000-09-18 00:00:00",
+          "r_frequent_sender",
+          "v1"
+        ],
+        [
+          "2000-09-18 00:00:00",
+          "r_after_hours_sender",
+          "v1"
+        ],
+        [
+          "2000-09-18 00:00:00",
+          "r_weekend_sender",
+          "v1"
+        ],
+        [
+          "2000-09-18 00:00:00",
+          "r_direct_sender",
+          "v1"
+        ],
+        [
+          "2000-09-18 00:00:00",
+          "r_active_thread",
+          "v1"
+        ],
+        [
+          "2000-09-18 00:00:00",
+          "r_awaiting_reply",
+          "v1"
+        ]
+      ],
+      "n_events": 2431,
+      "seed": 7004,
+      "shift_targets": null,
+      "world_id": "enron04"
+    },
+    {
+      "branch": "def",
+      "consent_log": [],
+      "events_sha256": "6884955c385ad5502dc4328176e755f2adde59e55547bde945d7d3ea25893f3f",
+      "kappa_log": [
+        [
+          "2000-09-18 00:00:00",
+          "r_frequent_sender",
+          "v1"
+        ],
+        [
+          "2000-09-18 00:00:00",
+          "r_after_hours_sender",
+          "v1"
+        ],
+        [
+          "2000-09-18 00:00:00",
+          "r_weekend_sender",
+          "v1"
+        ],
+        [
+          "2000-09-18 00:00:00",
+          "r_direct_sender",
+          "v1"
+        ],
+        [
+          "2000-09-18 00:00:00",
+          "r_active_thread",
+          "v1"
+        ],
+        [
+          "2000-09-18 00:00:00",
+          "r_awaiting_reply",
+          "v1"
+        ],
+        [
+          "2001-03-19 00:00:00",
+          "r_after_hours_sender",
+          "v2"
+        ],
+        [
+          "2001-03-19 00:00:00",
+          "r_direct_sender",
+          "v2"
+        ],
+        [
+          "2001-03-19 00:00:00",
+          "r_frequent_sender",
+          "v2"
+        ]
+      ],
+      "n_events": 2431,
+      "seed": 7004,
+      "shift_targets": [
+        "r_after_hours_sender",
+        "r_direct_sender",
+        "r_frequent_sender"
+      ],
+      "world_id": "enron04"
+    },
+    {
+      "branch": "natural",
+      "consent_log": [],
+      "events_sha256": "562c1ca50cdc15cb904a08364495e30fdfe4fe1dc81fc3f5c22ed08f3d4422be",
+      "kappa_log": [
+        [
+          "2001-10-01 00:00:00",
+          "r_frequent_sender",
+          "v1"
+        ],
+        [
+          "2001-10-01 00:00:00",
+          "r_after_hours_sender",
+          "v1"
+        ],
+        [
+          "2001-10-01 00:00:00",
+          "r_weekend_sender",
+          "v1"
+        ],
+        [
+          "2001-10-01 00:00:00",
+          "r_direct_sender",
+          "v1"
+        ],
+        [
+          "2001-10-01 00:00:00",
+          "r_active_thread",
+          "v1"
+        ],
+        [
+          "2001-10-01 00:00:00",
+          "r_awaiting_reply",
+          "v1"
+        ]
+      ],
+      "n_events": 1890,
+      "seed": 7005,
+      "shift_targets": null,
+      "world_id": "enron05"
+    },
+    {
+      "branch": "def",
+      "consent_log": [],
+      "events_sha256": "562c1ca50cdc15cb904a08364495e30fdfe4fe1dc81fc3f5c22ed08f3d4422be",
+      "kappa_log": [
+        [
+          "2001-10-01 00:00:00",
+          "r_frequent_sender",
+          "v1"
+        ],
+        [
+          "2001-10-01 00:00:00",
+          "r_after_hours_sender",
+          "v1"
+        ],
+        [
+          "2001-10-01 00:00:00",
+          "r_weekend_sender",
+          "v1"
+        ],
+        [
+          "2001-10-01 00:00:00",
+          "r_direct_sender",
+          "v1"
+        ],
+        [
+          "2001-10-01 00:00:00",
+          "r_active_thread",
+          "v1"
+        ],
+        [
+          "2001-10-01 00:00:00",
+          "r_awaiting_reply",
+          "v1"
+        ],
+        [
+          "2002-04-01 00:00:00",
+          "r_active_thread",
+          "v2"
+        ],
+        [
+          "2002-04-01 00:00:00",
+          "r_direct_sender",
+          "v2"
+        ],
+        [
+          "2002-04-01 00:00:00",
+          "r_weekend_sender",
+          "v2"
+        ]
+      ],
+      "n_events": 1890,
+      "seed": 7005,
+      "shift_targets": [
+        "r_active_thread",
+        "r_direct_sender",
+        "r_weekend_sender"
+      ],
+      "world_id": "enron05"
+    }
+  ]
+}

@@ -118,6 +118,11 @@ VALUE_FORMAT = {
     "set_person": "a JSON array of full names ([] if none)",
     "set_project": "a JSON array of project names ([] if none)",
     "set_task": "a JSON array of task titles ([] if none)",
+    "set_thread": "a JSON array of thread subjects ([] if none)",
+    "set_login": "a JSON array of logins ([] if none)",
+    "set_label": "a JSON array of label names ([] if none)",
+    "set_issue": 'a JSON array of issue numbers as strings, e.g. ["#123", "#456"] ([] if none)',
+    "issue": 'an issue number, e.g. "#123"',
 }
 
 

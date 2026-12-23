@@ -44,5 +44,6 @@
  "round3": "runs/stage7_round3",
  "ex_round3_review": "runs/stage8_ex_round3_review",
  "round3b": "runs/stage9_round3b",
- "ex_round4_detection": "runs/stage10_ex_round4_detection"
+ "ex_round4_detection": "runs/stage10_ex_round4_detection",
+ "programkey": "runs/stage11_programkey"
 }

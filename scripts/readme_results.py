@@ -1,14 +1,14 @@
 """Check the results tables of the README against the numbers the paper is built from.
 
-The first table under "Main results" in the README is panel (b) of the paper's main table (Table 4,
+The first table under "Main results" in the README is panel (b) of the paper's main table (Table 3,
 `tab:families-main` in paper/sections/results.tex), cell for cell: the main contrasts with each of
 four open-weight models as writer and reader, each with its 95% world-bootstrap interval. The
 second is panel (a) (`tab:main`), cell for cell: per shift and item class, the class's share of the
 changed items, repair correctness with a key (r_0, r_1) and Update without a key (a_0, a_1) at D=0
 and D=1, and the interaction B x D on the changed items caused by the shift and on all changed
 items, each with its 95% world-bootstrap interval. Every cell is a LaTeX macro of
-`memshift.analysis.paper_numbers` (`rows()` names the macro of each cell, as Table 4 does), except
-the dash that Table 4 prints where a redefinition changes no other item. This script rebuilds the
+`memshift.analysis.paper_numbers` (`rows()` names the macro of each cell, as Table 3 does), except
+the dash that Table 3 prints where a redefinition changes no other item. This script rebuilds the
 table from those macros and compares it with the README, so no number in the table is typed by
 hand. It also checks the number in the README's text (TEXT): the largest share of a class's changed
 items that the source key missed.
@@ -34,7 +34,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SHIFTS = (("Src", "source revision"), ("Def", "redefinition"), ("Orphan", "deletion"))
 CLASSES = (("Definition", "definition"), ("Other", "other"))
 # (column header, kind, macro pattern with {s} the shift and {c} the item class). Kind "pct" is a
-# percentage printed without its unit (\mspct in Table 4), "ci" an estimate with its interval (\ci).
+# percentage printed without its unit (\mspct in Table 3), "ci" an estimate with its interval (\ci).
 COLUMNS = (
     ("Share (%)", "pct", "ExMixMain{s}{c}Share"),
     ("r_0 (%)", "pct", "ExDetMain{s}{c}DzeroBoneRepairEst"),
@@ -44,7 +44,7 @@ COLUMNS = (
     ("B×D, caused by the shift (pp)", "ci", "ExRevCauseMain{s}Shift{c}BxD"),
     ("B×D, all (pp)", "ci", "ExAcctMain{s}{c}BxD"),
 )
-# Cells that Table 4 prints as a dash (a redefinition itself changes no other item): (shift, class,
+# Cells that Table 3 prints as a dash (a redefinition itself changes no other item): (shift, class,
 # column header).
 DASHED = {("Def", "Other", "B×D, caused by the shift (pp)")}
 DASH = "—"
@@ -81,7 +81,7 @@ Cell = tuple[str, str | None]  # (kind, macro name); kind "dash" has no macro
 
 
 def rows() -> list[tuple[str, str, list[Cell]]]:
-    """(shift, item class, cells) for each row of Table 4, in its order."""
+    """(shift, item class, cells) for each row of Table 3, in its order."""
     out = []
     for skey, sname in SHIFTS:
         for ckey, cname in CLASSES:
@@ -96,7 +96,7 @@ def rows() -> list[tuple[str, str, list[Cell]]]:
 
 
 def model_rows() -> list[tuple[str, list[str]]]:
-    """(contrast, macro per model) for each row of Table 4b, in its order."""
+    """(contrast, macro per model) for each row of Table 3b, in its order."""
     out = []
     for label, pattern, main in CONTRASTS:
         names = []
@@ -159,7 +159,7 @@ def table(values: dict[str, str]) -> list[str]:
 
 
 def model_table(values: dict[str, str]) -> list[str]:
-    """The README table of Table 4b, one line per row, from the macros."""
+    """The README table of Table 3b, one line per row, from the macros."""
     lines = [MODEL_HEADER, "|" + "---|" * (1 + len(MODELS))]
     missing = [n for _, names in model_rows() for n in names if n not in values]
     if missing:

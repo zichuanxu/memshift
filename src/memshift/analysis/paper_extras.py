@@ -124,14 +124,25 @@ MODEL_CITES = {
     "Qwen/Qwen3-8B": ("arxiv2505_09388",),
     "claude-sonnet-5-5": ("anthropic_models_overview",),
     "claude-opus-5-5": ("anthropic_models_overview",),
+    "deepseek/deepseek-v4.1-flash-1214": ("deepseek_v4_1_2026",),
 }
 WEIGHTS = {"openai/gpt-oss-20b": "MXFP4"}
 # The Claude models by the names the paper uses, and their context window, which no env.json
 # records (the API serves them): 1M tokens for both in Anthropic's models overview
 # (platform.claude.com/docs/en/about-claude/models/overview)
-MODEL_NAMES = {"claude-sonnet-5-5": "Claude Sonnet 5.5", "claude-opus-5-5": "Claude Opus 5.5"}
-API_CONTEXT = {"claude-sonnet-5-5": 1_000_000, "claude-opus-5-5": 1_000_000}
-SIZES = {"BAAI/bge-m3": "0.57B"}
+# and the context at which DeepInfra serves DeepSeek V4.1 Flash (openrouter.ai/api/v1/models)
+DEEPSEEK = "deepseek/deepseek-v4.1-flash-1214"
+MODEL_NAMES = {
+    "claude-sonnet-5-5": "Claude Sonnet 5.5",
+    "claude-opus-5-5": "Claude Opus 5.5",
+    DEEPSEEK: "DeepSeek V4.1 Flash",
+}
+API_CONTEXT = {
+    "claude-sonnet-5-5": 1_000_000,
+    "claude-opus-5-5": 1_000_000,
+    DEEPSEEK: 1_048_576,
+}
+SIZES = {"BAAI/bge-m3": "0.57B", DEEPSEEK: "552B"}  # the backbone parameters of the model card
 
 
 def _level(x: float | None) -> str:
@@ -922,6 +933,12 @@ def tab_models(runs: list[Run]) -> str:
     reasoning_on = (
         f"Reasoning is off except in {_and(efforts)}." if efforts else "Reasoning is off."
     )
+    hosted = (
+        f" {short(DEEPSEEK)}, also open-weight, runs in FP8 at DeepInfra, through OpenRouter, with "
+        "the same settings."
+        if DEEPSEEK in roles
+        else ""
+    )
     lines = [
         r"\begin{table*}[t]",
         r"\caption{Models, with the context each was served with (tokens) and its roles in the "
@@ -939,8 +956,8 @@ def tab_models(runs: list[Run]) -> str:
         r"\end{mttabular}",
         notes(
             rf"Open-weight models run under vLLM \citep{{kwon2023vllm}} in bfloat16 ({weights}) "
-            rf"at temperature~0 with JSON-schema decoding. {reasoning_on} The Claude models "
-            r"think adaptively. ---: not disclosed."
+            rf"at temperature~0 with JSON-schema decoding.{hosted} {reasoning_on} The Claude "
+            r"models think adaptively. ---: not disclosed."
         ),
         r"\end{table*}",
     ]

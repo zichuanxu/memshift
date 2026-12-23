@@ -42,7 +42,7 @@ what re-derivation repairs and what the memory serves without invalidating.
 
 With four open-weight models from four families as writer and reader, a key is worth what repair
 adds: after a redefinition or a deletion, the key gains more with exact recomputation than with the
-writer's re-derivation for every model (Table 4b of the paper).
+writer's re-derivation for every model (Table 3b of the paper).
 
 | Contrast (pp) | Llama-3.1-8B | gemma-4-12B | gpt-oss-20b | Qwen3.5-9B |
 |---|---|---|---|---|
@@ -62,7 +62,7 @@ changed items answered correctly. The last row compares a reader that searches t
 BM25 and keeps no store with HoldMem(1,1).
 
 <details>
-<summary>Per item class with Qwen3.5-9B (Table 4a): repair fails on the items computed by the person's definitions</summary>
+<summary>Per item class with Qwen3.5-9B (Table 3a): repair fails on the items computed by the person's definitions</summary>
 
 | Shift | Items | Share (%) | r_0 (%) | r_1 (%) | a_0 (%) | a_1 (%) | B×D, caused by the shift (pp) | B×D, all (pp) |
 |---|---|---|---|---|---|---|---|---|
@@ -151,8 +151,8 @@ uv run python -m memshift.experiments.e1 --seeds 1000-1019 --discriminative \
     --cells D0B0,D1B0,D0B1_source,D1B1_source,D0B1_cited,D1B1_cited --name e1_test
 ```
 
-The model servers held the GPUs for about 140 A100 GPU-hours in all. The response caches on Hugging
-Face hold every model reply, so a rerun with the recorded settings reuses them instead of calling
+The model servers held the GPUs for about 151 A100 GPU-hours in all. The response caches on Hugging
+Face hold every model reply on synthetic worlds, so a rerun with the recorded settings reuses them instead of calling
 the models again.
 
 ## Data
@@ -164,9 +164,12 @@ the models again.
 - **Run metadata** is in `runs/`: every run's `manifest.json` and `env.json`, and the merged
   analyses of the stages ([runs/README.md](runs/README.md)).
 - **Raw outputs** are in a Hugging Face dataset, whose link is withheld during anonymous review:
-  answers, probes, items, call logs and response caches of every run, at the same paths as here.
-  Download it into the root of this checkout ([contents](docs/REPRODUCE.md#raw-outputs)). The
-  dataset card describes every file type and field.
+  answers, probes, items, call logs and response caches of every run on synthetic worlds, at the same
+  paths as here. Download it into the root of this checkout
+  ([contents](docs/REPRODUCE.md#raw-outputs)). The dataset card describes every file type and field.
+- **Real records.** Worlds built from public GitHub issues and Enron mailboxes are not distributed, and
+  neither are the model outputs on them, because they name real people. The scripts that rebuild these
+  worlds are included ([how to build them](docs/REPRODUCE.md#worlds-of-real-records)).
 - **Audits.** `audit/` holds the system audit and the neighbour audit
   ([audit/README.md](audit/README.md)).
 

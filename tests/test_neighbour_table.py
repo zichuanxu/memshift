@@ -65,13 +65,16 @@ def test_every_row_has_one_cell_per_column() -> None:
 
 @pytest.mark.paper
 def test_neighbour_keys_are_in_the_bibliography_and_cited_in_related_work() -> None:
+    """Every neighbour in the comparison table is cited in the Related Work section or in its
+    extension in Appendix A, next to the table."""
     bib = (ROOT / "paper" / "refs" / "references.bib").read_text()
     entries = set(re.findall(r"^@\w+\{([^,\s]+),", bib, re.M))
     related = (ROOT / "paper" / "sections" / "related.tex").read_text()
+    related += (ROOT / "paper" / "appendix" / "app_related.tex").read_text()
     cited = {k.strip() for m in re.findall(r"\\cite\w*\{([^}]*)\}", related) for k in m.split(",")}
     for r in nt.load(PROPS)[:-1]:
         assert r["key"] in entries, r["key"]
-        assert r["key"] in cited, f"{r['key']} is not cited in related.tex"
+        assert r["key"] in cited, f"{r['key']} is not cited in related work"
 
 
 def test_observed_cells_render_without_a_dagger_and_no_process_note() -> None:
@@ -79,7 +82,7 @@ def test_observed_cells_render_without_a_dagger_and_no_process_note() -> None:
     ms = _data_rows(tex)[-1]
     # native systems: six observed, none planned
     assert " & 6 & " in ms and r"6\,(+" not in ms
-    assert r"T\,(+L)" in ms and nt.DAGGER not in ms  # world text: block L has run
+    assert r"T\,(+L, +R)" in ms and nt.DAGGER not in ms  # world text: blocks L and real
     assert "not yet run" not in tex and "frozen plan" not in tex  # no process note or column
     assert all(nt.DAGGER not in ln for ln in _data_rows(tex)[:-1])
     assert " 40 & " in ms and r"40\,(+" not in ms  # histories: block R has run, no mark
@@ -281,6 +284,7 @@ def test_the_notes_key_every_mark_and_code() -> None:
     for code in codes - {"n/s"}:
         assert f"{code}~{nt.TEXT_CODES[code]}" in notes, code
     assert "(+L)~plus an experiment in which an LLM rewrote the message bodies" in notes
+    assert "(+R)~plus an experiment on worlds built from real records" in notes
     # a short key: the column definitions are in the text of the appendix
     assert "Derived items:" not in notes and "Consent revoked:" not in notes
     header = next(ln for ln in full.splitlines() if ln.startswith("Benchmark &"))

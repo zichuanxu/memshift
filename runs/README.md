@@ -26,6 +26,15 @@ kept because their GPU time counts in the compute total. They differ from `e1_f2
 time, not the program's CPU time, and the writer extracts calendar records with one flat schema,
 not one schema per record kind.
 
+## Program keys and real records
+
+`stage11_programkey` merges the runs in which a program that the writer wrote also supplies the key:
+`e1_vcheck_test_ds_*` and `e1_vcheck_test_qwen_*` on the test worlds (DeepSeek V4.1 Flash and
+Qwen3.5-9B as writer and reader), `e1_vcheck_fresh_qwen_*` (deletion) and `e1_vcheck_freshsd_qwen_*`
+(source revision and redefinition) on the replication worlds, and `e1_vcheck_real_*` on worlds built
+from public GitHub issues and Enron mailboxes. The outputs of the `e1_vcheck_real_*` runs name real
+people and are not released, here or on Hugging Face. Their manifests record the SHA256 of each file.
+
 ## Runs that no merged analysis reads
 
 No staged analysis that `results/sources.json` names reads these 142 runs (`stage4_l_e1` reads the
