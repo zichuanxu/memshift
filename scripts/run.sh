@@ -10,6 +10,11 @@
 #      CLAUDE_API_KEY and MEMSHIFT_CLAUDE_CONCURRENCY for claude-* models: passed to the container
 #      by name only, so the key's value is never on a command line or on disk (only the
 #      container's .State is saved below)
+#      MEMSHIFT_KEY_FILE (a private file with the OpenRouter key, mounted read-only; keep it on
+#      tmpfs), MEMSHIFT_OPENROUTER_CAP (US dollars) and MEMSHIFT_OPENROUTER_LEDGER (a file under
+#      runs/) for models served by openrouter.ai
+#      MEMSHIFT_REAL_DIR for --real: put the world files under $ROOT/worlds/real and set it to
+#      /work/worlds/real, the path inside the container
 set -euo pipefail
 ROOT=${MEMSHIFT_ROOT:-$HOME/memshift}
 RUNS=${MEMSHIFT_RUNS:-$ROOT/runs}  # run outputs; keep outside the git work tree on the compute host
@@ -38,6 +43,9 @@ docker run -d --name "$NAME" \
   -e MEMSHIFT_CODE_COMMIT="$COMMIT" -e MEMSHIFT_CODE_DIRTY="$DIRTY" \
   -e MEMSHIFT_RUN_IMAGE="$(docker image inspect --format '{{.Id}}' "$IMAGE")" \
   -e MEMSHIFT_ENDPOINTS="$ENDPOINTS" -e MEMSHIFT_CACHE_TAGS="$CACHE_TAGS" \
+  -e MEMSHIFT_REAL_DIR -e MEMSHIFT_OPENROUTER_CAP -e MEMSHIFT_OPENROUTER_LEDGER \
+  ${MEMSHIFT_KEY_FILE:+-e MEMSHIFT_OPENROUTER_KEY_FILE=/run/openrouter_key} \
+  ${MEMSHIFT_KEY_FILE:+--mount "type=bind,src=$MEMSHIFT_KEY_FILE,dst=/run/openrouter_key,readonly"} \
   -e CLAUDE_API_KEY -e MEMSHIFT_CLAUDE_CONCURRENCY -e MEMSHIFT_HTTP_TIMEOUT -e MEMSHIFT_ANTHROPIC_COLLECT \
   --mount "type=bind,src=$SNAP,dst=/work,readonly" \
   --mount "type=bind,src=$ROOT/logs,dst=/work/logs,readonly" \

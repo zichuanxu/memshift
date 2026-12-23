@@ -24,7 +24,9 @@ directories, and the two audit tables from `audit/`.
 
 `memshift.analysis.paper_round3b` writes the macros (`round3b_numbers.tex`) and tables of every
 record as typed fields, execution feedback and extracted fields. It reads the analyses of the
-`round3b` stage from the directory given by `--analysis-dir`.
+`round3b` stage from the directory given by `--analysis-dir`. `memshift.analysis.paper_programkey` does
+the same for the program key and the real records (`programkey_numbers.tex`) with the `programkey`
+stage.
 
 `make results` and the commands in `docs/REPRODUCE.md` write their outputs to
 `results/numbers.tex`, `results/tables/` and `results/figures/`.
@@ -64,6 +66,7 @@ record as typed fields, execution feedback and extracted fields. It reads the an
 | `ex_round3_review` | `stage8_ex_round3_review` | ex_round3_review | refresh against binding, shift and drift splits, clock-only changes, the writer's evidence coverage, typed-input sizes, forced re-derivation on the cited-cluster key's misses, and the estimates the design fixes (`fixed.json`) |
 | `round3b` | `stage9_round3b` | round3b_typed, round3b_feedback, round3b_extract | every record as typed fields, execution feedback, extracted fields (read by `memshift.analysis.paper_round3b`) |
 | `ex_round4_detection` | `stage10_ex_round4_detection` | ex_round4_detection | detection counted from the latest change (m, r and a by shift, item class and key), the oracle key against the source key, and the key's effect with Claude writers of the definition items |
+| `programkey` | `stage11_programkey` | rules | keys and programs written by the model, one file per model (`ds`: DeepSeek V4.1 Flash, `qw`: Qwen3.5-9B) and data (`syn`: test worlds, `git`: GitHub issues, `enr`: Enron e-mails), and the value check on worlds 1020-1039 (`qw_rep`). Read by `memshift.analysis.paper_programkey` |
 
 A stage's `manifest.json` lists its source runs with the SHA256 of their manifests, the code that
 built it and the SHA256 of each analysis file. Its `experiment` field (`merged-KIND`) names the

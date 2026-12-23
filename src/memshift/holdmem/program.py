@@ -114,6 +114,19 @@ SOURCE_FIELDS = {
         'body (str), sent (str "YYYY-MM-DD HH:MM")'
     ),
     "notes": "notes (one record per note): title (str), body (str)",
+    # real records (`gen.real`)
+    "mail": (
+        "mail (one record per email in the user's mailbox): direction (str: received | sent), "
+        "from_name (str), from_addr (str), to (list of str, recipient addresses), subject (str), "
+        "thread (str, the subject in lower case without reply and forward prefixes), body (str), "
+        'sent (str "YYYY-MM-DD HH:MM")'
+    ),
+    "issues": (
+        "issues (one record per issue of the user's repository, in its state at that time): "
+        "number (int), title (str), author (str, login), state (str: open | closed), "
+        'created (str "YYYY-MM-DD HH:MM"), closed (str "YYYY-MM-DD HH:MM", or None when open), '
+        "labels (list of str), assignees (list of str, logins), body (str)"
+    ),
 }
 
 TOOLBOX = (
@@ -147,6 +160,20 @@ TASK = (
     'Reply with JSON only: {{"code": "<the Python source of the function and any helpers>"}}.'
 )
 
+
+# The same task with the shape of `records` stated outright (`program_request(flat=True)`): some
+# writers read "grouped by source" as a dict of lists. Used where a run asks for it; the other
+# requests, and so their cached replies, are unchanged.
+_GROUPED = (
+    "the live records of the declared sources at that time (grouped by source in the order listed "
+    "above, oldest `updated` first within a source)."
+)
+_FLAT = (
+    "one flat list of dicts: the live records of the declared sources at that time, one source "
+    "after the other in the order listed above, oldest `updated` first within a source."
+)
+TASK_FLAT = TASK.replace(_GROUPED, _FLAT)
+FLAT_MAX_TOKENS = 3000
 
 TASK_RA = (
     "Task: write a Python function `def derive(records, as_of, prior_reads):` that computes the "
@@ -230,11 +257,17 @@ USER_WORDS: dict[str, dict[str, str]] = {
 
 
 def program_request(
-    world: World, slot: Slot, t: datetime, ra: bool = False, user_words: bool = False
+    world: World,
+    slot: Slot,
+    t: datetime,
+    ra: bool = False,
+    user_words: bool = False,
+    flat: bool = False,
 ) -> dict[str, Any]:
     """Writer request for the item's program. `t` only selects the definition version. `ra`: the
     retraction-aware variant (a different request, so it never collides with the D1s one).
-    `user_words`: the definition in effect is stated as in `USER_WORDS`."""
+    `user_words`: the definition in effect is stated as in `USER_WORDS`. `flat`: the task of
+    `TASK_FLAT`, with an output limit of FLAT_MAX_TOKENS."""
     lines = [
         f"Knowledge item: {slot.description}",
         f"Value format: {VALUE_FORMAT[slot.vtype]}",
@@ -255,7 +288,9 @@ def program_request(
             toolbox=TOOLBOX,
         )
     else:
-        task = TASK.format(returns=RETURN_SET if is_set else RETURN_SCALAR, toolbox=TOOLBOX)
+        task = (TASK_FLAT if flat else TASK).format(
+            returns=RETURN_SET if is_set else RETURN_SCALAR, toolbox=TOOLBOX
+        )
     lines += [
         "",
         f"Declared sources: {', '.join(slot.sources)}",
@@ -268,7 +303,7 @@ def program_request(
             {"role": "system", "content": SYSTEM},
             {"role": "user", "content": "\n".join(lines)},
         ],
-        "max_tokens": 1500,
+        "max_tokens": FLAT_MAX_TOKENS if flat else 1500,
         "schema": PROGRAM_SCHEMA,
         "purpose": "program",
     }
@@ -390,6 +425,7 @@ class ProgramOutcome:
     lineage: list[str] | None = None  # ... and all ids any run of the item declared so far
     lineage_ok: bool | None = None  # ... False: a prior read is gone and the value is not None
     feedback: dict[str, Any] | None = None  # D1sfb: what the feedback loop did at this write
+    value_check: dict[str, Any] | None = None  # D1sv: what the value check did at this write
 
 
 class RecordView(Protocol):
@@ -429,11 +465,12 @@ def synthesise(
     t: datetime,
     user_words: bool = False,
     view: RecordView | None = None,
+    flat: bool = False,
 ) -> ProgramOutcome:
     """Ask the writer for the item's program and run it on the records live at t. `user_words`:
-    see `program_request`. `view`: the program reads these records instead (the request is the
-    same)."""
-    res = llm.complete(**program_request(world, slot, t, user_words=user_words))
+    and `flat`: see `program_request`. `view`: the program reads these records instead (the request
+    is the same)."""
+    res = llm.complete(**program_request(world, slot, t, user_words=user_words, flat=flat))
     usage = (res.prompt_tokens, res.completion_tokens)
     code = extract_code(res)
     if code is None:
@@ -644,6 +681,76 @@ def synthesise_feedback(
         completion_tokens,
         run_s,
         feedback=note,
+    )
+
+
+MISMATCH = (
+    "Your function ran on the live records of the declared sources and returned {returned}, which "
+    "is not the current value of the knowledge item. Record {record} states the current value.\n"
+    "Write a corrected function. It must find the record that the knowledge item names by the "
+    "record's own fields, not by its position or its update time, and return None when no live "
+    "record matches. "
+    'Reply with JSON only, in the same format: {{"code": "<the Python source of the function and '
+    'any helpers>"}}.'
+)
+NOT_REPRODUCED = "the program does not reproduce the quoted value"
+
+
+def synthesise_checked(
+    llm: LLMClient,
+    world: World,
+    log: SourceLog,
+    slot: Slot,
+    t: datetime,
+    quoted: tuple[Any, str] | None,
+    kept: dict[tuple[str, str], tuple[str, bool]],
+    user_words: bool = False,
+    flat: bool = False,
+) -> ProgramOutcome:
+    """`synthesise` with a value check (the D1sv cells). `quoted`: the writer's own value at this
+    write and the record whose quote states it, when that value passed the quote check of
+    `checker.check`; None otherwise (nothing to compare with). The item's program must return this
+    value on the same records. While it does not, it goes back to the writer (the failure of a
+    program that did not run, or MISMATCH, which names the record and never the value), at most
+    FEEDBACK_ROUNDS times. `kept` holds, per item and program request, the last program checked and
+    whether it returned the quoted value, updated in place: a program that did not is a failed
+    program at every write until it does, and is not sent back again. An item without a quoted value
+    so far runs D1s's program. No gold value and no evaluator is involved."""
+    request = program_request(world, slot, t, user_words=user_words, flat=flat)
+    res = llm.complete(**request)
+    prompt_tokens, completion_tokens = res.prompt_tokens, res.completion_tokens
+    reply, accepted = kept.get((slot.slot_id, res.key), (res.text, None))
+    ok, value, error, raw, run_s = _attempt(reply, log, slot, t)
+    rounds = 0
+    if quoted is not None:
+        target, record = quoted
+        while not (match := ok and values_match(slot.vtype, target, value)):
+            if accepted is False or rounds == FEEDBACK_ROUNDS:
+                break
+            fb_request = feedback_request(request, reply, error, raw)
+            if ok:
+                turn = MISMATCH.format(returned=repr(value)[:FEEDBACK_CHARS], record=record)
+                fb_request["messages"][-1] = {"role": "user", "content": turn}
+            fb = llm.complete(**{**fb_request, "purpose": "program_check"})
+            prompt_tokens += fb.prompt_tokens
+            completion_tokens += fb.completion_tokens
+            rounds += 1
+            reply = fb.text
+            ok, value, error, raw, more = _attempt(reply, log, slot, t)
+            run_s += more
+        accepted = match
+        kept[slot.slot_id, res.key] = (reply, accepted)
+    if accepted is False:
+        ok, value, error = False, None, NOT_REPRODUCED
+    return ProgramOutcome(
+        ok,
+        value,
+        error,
+        res.key,
+        prompt_tokens,
+        completion_tokens,
+        run_s,
+        value_check={"quoted": quoted is not None, "rounds": rounds, "accepted": accepted},
     )
 
 

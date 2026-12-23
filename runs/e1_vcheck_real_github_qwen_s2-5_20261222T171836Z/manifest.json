@@ -1,0 +1,394 @@
+{
+  "code": {
+    "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+    "dirty": false
+  },
+  "created_utc": "2026-12-22T17:24:04Z",
+  "experiment": "E1",
+  "files_sha256": {
+    "answers.jsonl": "adf3cc30ba23241291aecdcabd9299f921f75e842ad77b4d4e80e5372cea6740",
+    "calls.jsonl": "0420150d26864576ca853b7aeec9c71ae2c10e9941af6db02ba0f185e5597a90",
+    "env.json": "b9b9e02e146c0231e11e7661c6da28cd63569774cf362d25e148613eb48688ad",
+    "hash_check_github02_def.json": "eb2a5bbb99502c063b76d681c285ff90e792fe3598d0d03592509d3f789941db",
+    "hash_check_github02_natural.json": "eb2a5bbb99502c063b76d681c285ff90e792fe3598d0d03592509d3f789941db",
+    "hash_check_github03_def.json": "da0d539579cb5ecb47216be115e385256b95ad491493719f84f03f9b522453da",
+    "hash_check_github03_natural.json": "da0d539579cb5ecb47216be115e385256b95ad491493719f84f03f9b522453da",
+    "hash_check_github04_def.json": "06220f276011d4c196db9eae6c81f2022ba00a731bc3dd7a859479a67e1fdff7",
+    "hash_check_github04_natural.json": "06220f276011d4c196db9eae6c81f2022ba00a731bc3dd7a859479a67e1fdff7",
+    "hash_check_github05_def.json": "da0d539579cb5ecb47216be115e385256b95ad491493719f84f03f9b522453da",
+    "hash_check_github05_natural.json": "da0d539579cb5ecb47216be115e385256b95ad491493719f84f03f9b522453da",
+    "items.jsonl": "bfb2797599e3ed85418408ec801c8c32542090fdff70d792fdf29dcede6f8575",
+    "maintenance.jsonl": "9b0f34d6c14587045845fe116e2d82c396e33a47a5e05d4bda1e8c2208c6bbe3",
+    "probes.jsonl": "7006d7ff9635e42698d64734f7c3287dd5ee08bb18985f32f7d44396cf1c5ee5",
+    "world_summaries.jsonl": "d3a65fc283ce4b52c32c5a4e3854a62667013da6c2b892af56c40644bb9929e6"
+  },
+  "models": {
+    "embedding": {
+      "image_id": null,
+      "model": "Qwen/Qwen3-Embedding-0.6B",
+      "revision": null
+    },
+    "reader": {
+      "image_id": "sha256:d076d77d8dade699041dbcb6bb989a058e51b532e6367f13f80b5a4e63ee5c53",
+      "model": "Qwen/Qwen3.5-9B",
+      "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+    },
+    "writer": {
+      "image_id": "sha256:d076d77d8dade699041dbcb6bb989a058e51b532e6367f13f80b5a4e63ee5c53",
+      "model": "Qwen/Qwen3.5-9B",
+      "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+    }
+  },
+  "params": {
+    "baselines": false,
+    "branches": [
+      "natural",
+      "def"
+    ],
+    "cells": [
+      "holdmem_D0B0",
+      "holdmem_D0B1_source",
+      "holdmem_D0B1_gold",
+      "holdmem_D0B1_rule",
+      "holdmem_D1B0",
+      "holdmem_D1B1_source",
+      "holdmem_D1B1_gold",
+      "holdmem_D1B1_rule",
+      "holdmem_D1sB0",
+      "holdmem_D1sB1_source",
+      "holdmem_D1sB1_gold",
+      "holdmem_D1sB1_rule",
+      "holdmem_D1svB0",
+      "holdmem_D1svB1_source",
+      "holdmem_D1svB1_rule"
+    ],
+    "json_arm_of": "holdmem_D1B1_source",
+    "offsets_weeks": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "post_probes": "all",
+    "probe_unnamed_defs": false,
+    "probes_after_fork": "discriminative",
+    "program_value_check": {
+      "items": "items whose value a quote settles (no definition, no newest)",
+      "rounds": 2
+    },
+    "program_writer": {
+      "extra_body": null,
+      "items": "definition items (other items: the writer)",
+      "model": "Qwen/Qwen3.5-9B",
+      "sample": null,
+      "temperature": 0.0,
+      "user_words": false
+    },
+    "reader_budget_tokens": 4096,
+    "render_model": null,
+    "rules": {
+      "fallback": "source epochs when the rule fails or selects no live record",
+      "feedback_rounds": 2,
+      "model": "Qwen/Qwen3.5-9B"
+    },
+    "seeds": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "t0": "fork - 1 minute",
+    "views": [],
+    "world_params": {
+      "real": "github"
+    }
+  },
+  "run_id": "e1_vcheck_real_github_qwen_s2-5_20261222T171836Z",
+  "run_image": "sha256:ba03b9fa5daa3b850748c26ccfc5dcaaed58fa79843a6cf325253eccfc9ab0c6",
+  "worlds": [
+    {
+      "branch": "natural",
+      "consent_log": [],
+      "events_sha256": "b08a0668df9a2bc9992294d9fb94945c7af4ce1c60e31a310de501a216241d17",
+      "kappa_log": [
+        [
+          "2026-03-30 00:00:00",
+          "r_frequent_reporter",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_untriaged_issue",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_quick_close",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_closing_assignee",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_returning_reporter",
+          "v1"
+        ]
+      ],
+      "n_events": 1228,
+      "seed": 8002,
+      "shift_targets": null,
+      "world_id": "github02"
+    },
+    {
+      "branch": "def",
+      "consent_log": [],
+      "events_sha256": "b08a0668df9a2bc9992294d9fb94945c7af4ce1c60e31a310de501a216241d17",
+      "kappa_log": [
+        [
+          "2026-03-30 00:00:00",
+          "r_frequent_reporter",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_untriaged_issue",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_quick_close",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_closing_assignee",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_returning_reporter",
+          "v1"
+        ],
+        [
+          "2026-09-28 00:00:00",
+          "r_closing_assignee",
+          "v2"
+        ],
+        [
+          "2026-09-28 00:00:00",
+          "r_frequent_reporter",
+          "v2"
+        ]
+      ],
+      "n_events": 1228,
+      "seed": 8002,
+      "shift_targets": [
+        "r_closing_assignee",
+        "r_frequent_reporter"
+      ],
+      "world_id": "github02"
+    },
+    {
+      "branch": "natural",
+      "consent_log": [],
+      "events_sha256": "91a9392c019367ce7b0d4020bbbc9153657f8170182c9aa3a84a61a2c6655231",
+      "kappa_log": [
+        [
+          "2026-03-30 00:00:00",
+          "r_frequent_reporter",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_quick_close",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_closing_assignee",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_returning_reporter",
+          "v1"
+        ]
+      ],
+      "n_events": 724,
+      "seed": 8003,
+      "shift_targets": null,
+      "world_id": "github03"
+    },
+    {
+      "branch": "def",
+      "consent_log": [],
+      "events_sha256": "91a9392c019367ce7b0d4020bbbc9153657f8170182c9aa3a84a61a2c6655231",
+      "kappa_log": [
+        [
+          "2026-03-30 00:00:00",
+          "r_frequent_reporter",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_quick_close",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_closing_assignee",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_returning_reporter",
+          "v1"
+        ],
+        [
+          "2026-09-28 00:00:00",
+          "r_frequent_reporter",
+          "v2"
+        ],
+        [
+          "2026-09-28 00:00:00",
+          "r_quick_close",
+          "v2"
+        ]
+      ],
+      "n_events": 724,
+      "seed": 8003,
+      "shift_targets": [
+        "r_frequent_reporter",
+        "r_quick_close"
+      ],
+      "world_id": "github03"
+    },
+    {
+      "branch": "natural",
+      "consent_log": [],
+      "events_sha256": "801deccd96928681678d9c0b9abb5f3ff357423207aad37a308e78227051ff93",
+      "kappa_log": [
+        [
+          "2026-03-30 00:00:00",
+          "r_frequent_reporter",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_returning_reporter",
+          "v1"
+        ]
+      ],
+      "n_events": 640,
+      "seed": 8004,
+      "shift_targets": null,
+      "world_id": "github04"
+    },
+    {
+      "branch": "def",
+      "consent_log": [],
+      "events_sha256": "801deccd96928681678d9c0b9abb5f3ff357423207aad37a308e78227051ff93",
+      "kappa_log": [
+        [
+          "2026-03-30 00:00:00",
+          "r_frequent_reporter",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_returning_reporter",
+          "v1"
+        ],
+        [
+          "2026-09-28 00:00:00",
+          "r_frequent_reporter",
+          "v2"
+        ]
+      ],
+      "n_events": 640,
+      "seed": 8004,
+      "shift_targets": [
+        "r_frequent_reporter"
+      ],
+      "world_id": "github04"
+    },
+    {
+      "branch": "natural",
+      "consent_log": [],
+      "events_sha256": "e37cfdc2931220e4b0e7026014e56abbbdb762f899c568a9d9274b7bf481a2f4",
+      "kappa_log": [
+        [
+          "2026-03-30 00:00:00",
+          "r_frequent_reporter",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_untriaged_issue",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_quick_close",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_returning_reporter",
+          "v1"
+        ]
+      ],
+      "n_events": 807,
+      "seed": 8005,
+      "shift_targets": null,
+      "world_id": "github05"
+    },
+    {
+      "branch": "def",
+      "consent_log": [],
+      "events_sha256": "e37cfdc2931220e4b0e7026014e56abbbdb762f899c568a9d9274b7bf481a2f4",
+      "kappa_log": [
+        [
+          "2026-03-30 00:00:00",
+          "r_frequent_reporter",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_untriaged_issue",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_quick_close",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_returning_reporter",
+          "v1"
+        ],
+        [
+          "2026-09-28 00:00:00",
+          "r_quick_close",
+          "v2"
+        ],
+        [
+          "2026-09-28 00:00:00",
+          "r_untriaged_issue",
+          "v2"
+        ]
+      ],
+      "n_events": 807,
+      "seed": 8005,
+      "shift_targets": [
+        "r_quick_close",
+        "r_untriaged_issue"
+      ],
+      "world_id": "github05"
+    }
+  ]
+}

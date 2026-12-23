@@ -21,6 +21,19 @@ def render_text(source: str, p: dict[str, Any]) -> str:
             f"Email\nFrom: {p['from_name']} <{p['from_addr']}>\nTo: {p['to']}\n"
             f"Date: {p['sent']}\nSubject: {p['subject']}\n\n{p['body']}"
         )
+    if source == "mail":
+        return (
+            f"Email ({p['direction']})\nFrom: {p['from_name']} <{p['from_addr']}>\n"
+            f"To: {', '.join(p['to'])}\nDate: {p['sent']}\nSubject: {p['subject']}\n"
+            f"Thread: {p['thread']}\n\n{p['body']}"
+        )
+    if source == "issues":
+        return (
+            f"Issue #{p['number']}: {p['title']}\nState: {p['state']}\nOpened: {p['created']} "
+            f"by {p['author']}\nClosed: {p['closed'] or '-'}\n"
+            f"Labels: {', '.join(p['labels']) or '-'}\n"
+            f"Assignees: {', '.join(p['assignees']) or '-'}\n\n{p['body']}"
+        )
     if source == "messages":
         return (
             f"Chat message (conversation with {p['conversation_with']})\n"

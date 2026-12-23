@@ -66,14 +66,18 @@ uv run python -m memshift.analysis.figures --out results/figures --tables result
 uv run python -m memshift.analysis.paper_extras --out results/tables
 uv run python -m memshift.analysis.paper_round3b --analysis-dir runs/stage9_round3b/analysis \
     --out results/tables
+uv run python -m memshift.analysis.paper_programkey --analysis-dir runs/stage11_programkey/analysis \
+    --out results/tables
 uv run python -m memshift.analysis.audit_table > results/tables/audit_table.tex
 uv run python -m memshift.analysis.neighbour_table audit/neighbours/properties.json \
     results/tables
 ```
 
 With the raw outputs of the Hugging Face dataset in `runs/`, every `.tex` output is byte-identical to
-the file the paper was built from, and the figures render the same (their PDF bytes differ in the
-creation date and in the names of the embedded font subsets). A few cells read raw files, and with
+the file the paper was built from, except `setup_facts.tex`, `tab_models.tex` and
+`tab_neighbours_full.tex`, which also cover the program-key runs added after the preprint. The figures
+render the same (their PDF bytes differ in the creation date and in the names of the embedded font
+subsets). A few cells read raw files, and with
 the files of this repository alone they print a visible placeholder (`??`):
 
 - Table 7 (worked example): `probes.jsonl`, `answers.jsonl` and `items.jsonl` of
@@ -105,8 +109,10 @@ The `experiment` field of a stage manifest (`merged-KIND`) names its kind.
 `memshift.analysis.stage` builds the kinds e1, m2, e2, e3, e4, e4x, e5, e5_infer, e5_cost, e6, e7,
 ctl and engine. The other stages are written by their own analysis modules (`e1_keys`, `ex_account`,
 `ex_e1_cross`, `ex_e1_more`, `ex_misses`, `ex_round3`, `ex_round3_review`, `ex_round4_detection`,
-`l_tokens`, `multiplicity`, `rank_corr`, `round3_paper`, and `round3b_typed`, `round3b_feedback`
-and `round3b_extract` for `stage9_round3b`), whose docstrings give the command.
+`l_tokens`, `multiplicity`, `rank_corr`, `round3_paper`, `round3b_typed`, `round3b_feedback`
+and `round3b_extract` for `stage9_round3b`, and `rules` for `stage11_programkey`), whose docstrings
+give the command. `rules` writes one block of `stage11_programkey` at a time. The four blocks on real
+records (`*_git.json`, `*_enr.json`) cannot be rebuilt from the released outputs.
 
 ## Map from the paper to the code
 
@@ -140,6 +146,7 @@ runs named in its stage manifest.
 | Table 15 (every record as typed fields) | `paper_round3b` | `round3b` (stage9_round3b) | `experiments.e1 --no-baselines --branches src,def` with D0B1_source,D1B1_source,D0typedB1_source; Claude Sonnet 5.5 as writer of the definition items with `--defwriter claude-sonnet-5-5` |
 | Table 25a (execution feedback) | `paper_round3b` | `round3b` | `experiments.e1 --no-baselines --branches src,def,orphan` with D0B0,D0B1_source,D1sB0,D1sB1_source,D1sfbB0,D1sfbB1_source |
 | Table 25b (extracted fields) | `paper_round3b` | `round3b` | `experiments.e1 --no-baselines --branches src,def` with D0B0,D0B1_source,D1sB0,D1sB1_source,D1sxB0,D1sxB1_source |
+| Program key, value check, and real records (not in the preprint) | `paper_programkey` | `programkey` (stage11_programkey) | `experiments.e1 --no-baselines --branches src,def,orphan` with D0B0,D0B1_source,D0B1_gold,D0B1_rule, the same keys at D1, D1s and, without the oracle key, D1sv; `--real github` or `--real enron` with `--branches natural,def` for the real records; `--writer deepseek/deepseek-v4.1-flash-1214 --program-flat` for DeepSeek |
 | Fig. 9 (writer switch) | `figures` | `e2` (stage2_e2) | `experiments.e2 --tiers same,upgrade,downgrade` |
 | Fig. 8 (horizon) | `figures` | `e3` (stage2_e3) | `experiments.e3` |
 | Table 28 (diagnostic tests) | `figures` | `e1`, `e2`, `e3`, `rep_e2`, `rep_e3`, `m1`, `n`, `e6` (stage3_e6) | as those experiments |
@@ -166,6 +173,25 @@ cells, the native systems, and the native systems with no-store BM25 and plain R
 cells and baselines on the same worlds. The numbers in Tables 2, 5 and 12 are macros of
 `paper_numbers`, `paper_round3b` and `neighbour_table`, and the compute facts (`setup_facts.tex`)
 come from `paper_extras`.
+
+### Worlds of real records
+
+The repository holds the scripts that build these worlds, not the records or the model outputs on
+them. `MEMSHIFT_REAL_DIR` names the directory of the world files (default `data/real`).
+
+```bash
+uv run python -m memshift.gen.real_build enron enron_mail_20150507.tar.gz data/real
+uv run python -m memshift.gen.real_build fetch data/github_raw owner/name ...
+uv run python -m memshift.gen.real_build github data/github_raw data/real
+```
+
+The first command reads the CMU release of the Enron corpus of May 7, 2015. The second needs the
+`gh` command line client, and issues edited or deleted since the first download (December 22, 2026)
+change the GitHub worlds. The candidate repositories were apache/arrow, astral-sh/ruff, dask/dask,
+django/channels, fastapi/typer, gradio-app/gradio, jax-ml/jax, jupyterlab/jupyterlab,
+matplotlib/matplotlib, networkx/networkx, numpy/numpy, pandas-dev/pandas, pola-rs/polars,
+prometheus/prometheus, psf/black, pydantic/pydantic, pytest-dev/pytest, python/mypy, pytorch/vision,
+scikit-learn/scikit-learn, scipy/scipy, streamlit/streamlit, sympy/sympy, and tokio-rs/tokio.
 
 ## Tier 2: rerun from seeds on GPUs
 
@@ -207,17 +233,19 @@ come from `paper_extras`.
 Every run's `manifest.json` records its parameters, worlds, code commit and models, so any released
 run can be repeated with its own settings. A rerun sends every request again. Greedy decoding does not
 always return the same reply twice, so a rerun can differ slightly from the released outputs. The
-model servers held the GPUs for about 140 A100 GPU-hours in all ([COMPUTE.md](COMPUTE.md)).
+model servers held the GPUs for about 151 A100 GPU-hours in all ([COMPUTE.md](COMPUTE.md)).
 
 ## Raw outputs
 
 The Hugging Face dataset [`zichuanxu/memshift`](https://huggingface.co/datasets/zichuanxu/memshift)
-holds the answers, probes, items and call logs of every run at the same paths as here, the response
-caches with the full text of every model reply in `cache/llm/`, and the logs of the native systems'
-stores. Download it into the root of this checkout. A rerun with the recorded settings then reuses
-the cached replies, since the cache key is the SHA256 of the request. The native systems' own
-database files are not released, and the run manifests here record their SHA256. The dataset card
-describes the files and the terms of each model that produced them.
+holds the answers, probes, items and call logs of every run on synthetic worlds at the same paths as
+here, the response caches with the full text of the model replies in `cache/llm/`, and the logs of the
+native systems' stores. The runs on real records (`e1_vcheck_real_*`) have only their metadata and
+aggregate analysis here, because their outputs name real people. Download it into the root of this
+checkout. A rerun with the recorded settings then reuses the cached replies, since the cache key is
+the SHA256 of the request. The native systems' own database files are not released, and the run
+manifests here record their SHA256. The dataset card describes the files and the terms of each model
+that produced them.
 
 In this repository, `runs/` holds every run's `manifest.json` (code commit, worlds and their SHA256,
 parameters, output hashes) and `env.json` (serving image, model revisions), and the merged analyses

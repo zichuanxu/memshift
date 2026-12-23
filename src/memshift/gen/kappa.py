@@ -264,6 +264,10 @@ def evaluate(kappa_id: str, snap: Snapshot, t: datetime, version: str) -> Result
     """Gold value and supporting object ids of a definition (fixed or held-out) at t."""
     if kappa_id in EVALUATORS:
         return EVALUATORS[kappa_id](snap, t, version)
+    if kappa_id.startswith("r_"):  # definitions over real records
+        from memshift.gen import real
+
+        return real.evaluate(kappa_id, snap, t, version)
     return evaluate_spec(heldout_spec(kappa_id, version), snap, t)
 
 
@@ -271,6 +275,10 @@ def scope_predicate(kappa_id: str) -> str:
     """The English scope predicate of a definition (both versions), recorded with its gold."""
     if kappa_id in SCOPE_PREDICATES:
         return SCOPE_PREDICATES[kappa_id]
+    if kappa_id.startswith("r_"):
+        from memshift.gen import real
+
+        return real.scope_predicate(kappa_id)
     d = heldout_def(kappa_id)
     pred = GRAMMAR[d.v1.predicate]
     return f"{pred.records}; window {d.v1.window}d (v1) / {d.v2.window}d (v2)"
@@ -345,6 +353,10 @@ def scope_members(kappa_id: str, snap: Snapshot, t: datetime, version: str) -> M
     """The (object id, revision) of every object the definition ranges over at t (version given)."""
     if kappa_id in SCOPE_RANGES:
         return SCOPE_RANGES[kappa_id](snap, t, version)
+    if kappa_id.startswith("r_"):
+        from memshift.gen import real
+
+        return real.scope_members(kappa_id, snap, t, version)
     return scope_spec(heldout_spec(kappa_id, version), snap, t)
 
 

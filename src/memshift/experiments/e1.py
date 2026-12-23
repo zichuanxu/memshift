@@ -32,6 +32,9 @@ programs go back to the writer with the interpreter's message, at most twice per
 (`holdmem.program.synthesise_feedback`). The writer and first program requests are D1s's (cache
 hits); only the feedback requests are new, and a corrected program is kept for the item's later
 writes in the cell.
+`D1svB0` / `D1svB1_<key>` are D1sB0 / D1sB1_<key> whose programs must return the writer's own value
+wherever a quote of a live record backs that value (`holdmem.program.synthesise_checked`; new
+`program_check` requests).
 `D1sxB0` / `D1sxB1_source` are D1sB0 / D1sB1_source (the same writer and program requests, the same
 checker) whose programs read fields extracted from prose (`holdmem.extract`): each record revision a
 program reads is rewritten as prose from its typed fields by `REWRITE_MODEL` and the writer extracts
@@ -48,6 +51,10 @@ with the cell also writes `typed_t0.jsonl`, a diagnostic outside every store: pe
 definition item, one typed derivation at t0 by the cell's writer (the definition-item writer when
 one is set), its value and whether it matches gold. Its requests are the only ones it adds; the
 stores, hashes and probes are untouched.
+The detection-rule cells `D0B1_rule` / `D1B1_rule` / `D1sB1_rule` key every item by the records a
+program of the writer selects (`holdmem.rule`; new `rule` and `rule_feedback` requests, the same for
+every D); `--rule-model MODEL` takes the rules from another model. `--program-flat`: every D1s
+program request states the shape of `records` outright (`holdmem.program.TASK_FLAT`).
 Every HoldMem cell is covered by the pre-intervention hash assertion.
 
 `--render MODEL` (rewritten worlds): every branch's world is passed through
@@ -357,6 +364,9 @@ def run_world(
     program_sample: int | None = None,
     program_writer: Any = None,
     program_user_words: bool = False,
+    program_flat: bool = False,
+    rule_model: str | None = None,
+    rule_writer: Any = None,
     post_probes: str = "all",
 ) -> dict[str, Any]:
     # another model family as writer (and, by default, reader)
@@ -380,6 +390,8 @@ def run_world(
     ):
         body = program_extra_body(pm, program_temperature, program_sample)
         program_writer = client(pm, run_dir, extra_body=body)
+    if rule_writer is None and rule_model and rule_model != wm:
+        rule_writer = client(rule_model, run_dir, extra_body=program_extra_body(rule_model))
     renderer = renderer or (client(render_model, run_dir) if render_model else None)
     # D1sx cells: one extractor per world, shared by its D1sx cells and both branches
     extractor = None
@@ -419,6 +431,8 @@ def run_world(
                 def_max_tokens=def_max_tokens,
                 program_writer=program_writer,
                 program_user_words=program_user_words,
+                program_flat=program_flat and c.synth,
+                rule_writer=rule_writer,
                 extractor=extractor,
             )
             for c in cfgs
@@ -526,6 +540,15 @@ def run_world(
             **({"render": render_report} if render_report is not None else {}),
             **({"extraction": extraction} if extraction is not None else {}),
             **(
+                {
+                    "rules": {
+                        n: dict(hm.rule_stats) for n, hm in cells.items() if hm.rule_stats["checks"]
+                    }
+                }
+                if any(c.granularity == "rule" for c in cfgs)
+                else {}
+            ),
+            **(
                 {"defwriter": {name: dict(hm.def_stats) for name, hm in cells.items()}}
                 if def_writer is not None
                 else {}
@@ -541,6 +564,8 @@ def run_world(
         summary["defwriter_llm_usage"] = def_writer.usage
     if program_writer is not None:
         summary["program_llm_usage"] = program_writer.usage
+    if rule_writer is not None:
+        summary["rule_llm_usage"] = rule_writer.usage
     return summary
 
 
@@ -566,11 +591,15 @@ def run(
     program_temperature: float = 0.0,
     program_sample: int | None = None,
     program_user_words: bool = False,
+    program_flat: bool = False,
+    rule_model: str | None = None,
     post_probes: str = "all",
 ) -> Path:
     cells = CELLS if cells_cfg is None else cells_cfg
     if defwriter and any(c.think for c in cells):
         raise ValueError("--defwriter and the D0think cells write the same items: run them apart")
+    if program_flat and views:
+        raise ValueError("--program-flat does not reach the query-time views: run them apart")
     wm = writer_model or MAIN_MODEL
     check_program_temperature(program_model or wm, program_temperature)
     run_dir = out or new_run_dir(name)
@@ -596,6 +625,8 @@ def run(
             program_temperature=program_temperature,
             program_sample=program_sample,
             program_user_words=program_user_words,
+            program_flat=program_flat,
+            rule_model=rule_model,
             post_probes=post_probes,
         )
         with _WRITE_LOCK:
@@ -612,6 +643,7 @@ def run(
         **({"renderer": render_model} if render_model else {}),
         **({"defwriter": defwriter} if defwriter else {}),
         **({"program_writer": pm} if pm != wm else {}),
+        **({"rule_writer": rule_model} if rule_model and rule_model != wm else {}),
     }
     write_env(run_dir, models)
     write_manifest(
@@ -694,6 +726,16 @@ def run(
             ),
             **(
                 {
+                    "program_value_check": {
+                        "rounds": FEEDBACK_ROUNDS,
+                        "items": "items whose value a quote settles (no definition, no newest)",
+                    }
+                }
+                if any(c.checked for c in cells)
+                else {}
+            ),
+            **(
+                {
                     "program_writer": {
                         "model": pm,
                         "temperature": program_temperature,
@@ -705,9 +747,21 @@ def run(
                         ),
                         "items": "definition items (other items: the writer)",
                         "user_words": program_user_words,
+                        **({"flat": True} if program_flat else {}),
                     }
                 }
                 if any(c.synth for c in cells)
+                else {}
+            ),
+            **(
+                {
+                    "rules": {
+                        "model": rule_model or wm,
+                        "feedback_rounds": FEEDBACK_ROUNDS,
+                        "fallback": "source epochs when the rule fails or selects no live record",
+                    }
+                }
+                if any(c.granularity == "rule" for c in cells)
                 else {}
             ),
             **(
@@ -735,6 +789,8 @@ def parse_cell(token: str) -> CellConfig:
     typed records a D_m program reads), the retraction-aware
     programs 'D1sB1_source_ra', 'D1sB0_ra', the slot-keyed upsert cells
     'D0B0_upsert', 'D1B0_upsert', 'D1sB0_upsert' (refresh with D1s programs: 'D1sB0_refresh'),
+    the detection-rule cells 'D0B1_rule', 'D1B1_rule', 'D1sB1_rule',
+    the value-checked programs 'D1svB0', 'D1svB1_rule',
     the execution-feedback cells of E2 'D1sfbB0', 'D1sfbB1_source', and the D1s cells on
     extracted fields 'D1sxB0', 'D1sxB1_source'."""
     body = token.removesuffix("_nofb")
@@ -742,7 +798,7 @@ def parse_cell(token: str) -> CellConfig:
     rest = body.removesuffix("_upsert")
     refresh, ra = rest.endswith("_refresh"), rest.endswith("_ra")
     m = re.fullmatch(
-        r"D(\d)(sfb|sx|s|t|think|full|typed)?B(\d)(?:_([a-z]+))?",
+        r"D(\d)(sfb|sv|sx|s|t|think|full|typed)?B(\d)(?:_([a-z]+))?",
         rest.removesuffix("_refresh").removesuffix("_ra"),
     )
     if m is None:
@@ -753,7 +809,7 @@ def parse_cell(token: str) -> CellConfig:
         int(b),
         granularity or "source",
         fallback=body == token,
-        synth=variant in ("s", "sfb", "sx"),
+        synth=variant in ("s", "sfb", "sv", "sx"),
         refresh=refresh,
         present=variant == "t",
         think=variant == "think",
@@ -763,6 +819,7 @@ def parse_cell(token: str) -> CellConfig:
         upsert=upsert,
         feedback=variant == "sfb",
         extracted=variant == "sx",
+        checked=variant == "sv",
     )
 
 
@@ -804,6 +861,12 @@ if __name__ == "__main__":
     )
     ap.add_argument("--writer", default="", help="writer model; default: main")
     ap.add_argument("--reader", default="", help="reader model (E7 theta_r); default: writer")
+    ap.add_argument(
+        "--real",
+        default="",
+        choices=("", "enron", "github"),
+        help="worlds of real records (`gen.real`): --seeds are indices, --branches natural,def",
+    )
     ap.add_argument("--months", type=int, default=12, help="short worlds (E5 white-box reference)")
     ap.add_argument(
         "--kappa-set", default="", help='"heldout:<seed>": held-out definitions (block G-a)'
@@ -857,6 +920,17 @@ if __name__ == "__main__":
         "words (`holdmem.program.USER_WORDS`)",
     )
     ap.add_argument(
+        "--program-flat",
+        action="store_true",
+        help="D1s program requests that state the shape of `records` outright "
+        "(`holdmem.program.TASK_FLAT`)",
+    )
+    ap.add_argument(
+        "--rule-model",
+        default="",
+        help="model that writes the detection rules of the B1_rule cells; default: the writer",
+    )
+    ap.add_argument(
         "--program-sample",
         type=int,
         default=None,
@@ -887,7 +961,9 @@ if __name__ == "__main__":
             discriminative=a.discriminative,
             branches=tuple(a.branches.split(",")),
             reader_model=a.reader or None,
-            world_params=world_params(a.months, a.kappa_set or None),
+            world_params={"real": a.real}
+            if a.real
+            else world_params(a.months, a.kappa_set or None),
             embed_model=a.embed or None,
             render_model=a.render or None,
             writer_model=a.writer or None,
@@ -899,6 +975,8 @@ if __name__ == "__main__":
             program_temperature=a.program_temperature,
             program_sample=a.program_sample,
             program_user_words=a.program_user_words,
+            program_flat=a.program_flat,
+            rule_model=a.rule_model or None,
             post_probes=a.post_probes,
         )
     )

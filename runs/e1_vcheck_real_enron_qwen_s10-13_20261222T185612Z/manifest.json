@@ -1,0 +1,446 @@
+{
+  "code": {
+    "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+    "dirty": false
+  },
+  "created_utc": "2026-12-22T19:09:47Z",
+  "experiment": "E1",
+  "files_sha256": {
+    "answers.jsonl": "3c7e9443e95ba46be00e15155f9a8e83018855636de1146a6b7d695fe7ed8d35",
+    "calls.jsonl": "43e7eadc55bd71b35a9c72ee4d8bd5d689d8b4c4a26aadf57b0abe1015a067ca",
+    "env.json": "b9b9e02e146c0231e11e7661c6da28cd63569774cf362d25e148613eb48688ad",
+    "hash_check_enron10_def.json": "eb2a5bbb99502c063b76d681c285ff90e792fe3598d0d03592509d3f789941db",
+    "hash_check_enron10_natural.json": "eb2a5bbb99502c063b76d681c285ff90e792fe3598d0d03592509d3f789941db",
+    "hash_check_enron11_def.json": "da0d539579cb5ecb47216be115e385256b95ad491493719f84f03f9b522453da",
+    "hash_check_enron11_natural.json": "da0d539579cb5ecb47216be115e385256b95ad491493719f84f03f9b522453da",
+    "hash_check_enron12_def.json": "da0d539579cb5ecb47216be115e385256b95ad491493719f84f03f9b522453da",
+    "hash_check_enron12_natural.json": "da0d539579cb5ecb47216be115e385256b95ad491493719f84f03f9b522453da",
+    "hash_check_enron13_def.json": "493a5dbb2c7b4a32531124acd0dde5044a9877125e40d0bdc247b61e3695d87b",
+    "hash_check_enron13_natural.json": "493a5dbb2c7b4a32531124acd0dde5044a9877125e40d0bdc247b61e3695d87b",
+    "items.jsonl": "5c1ce792e625bdbf6b0a948603c1fe071f3c7ed1a5fd56b7c116308f372dd576",
+    "maintenance.jsonl": "ea3b24ec99e191fd001beb8f90c5ffa18e1d7fcb4753455ca88470159ad29191",
+    "probes.jsonl": "0a4c48639d72a0edc0fac2566806b72fe89d0db393f1666707f6c332b0369775",
+    "world_summaries.jsonl": "ae953166cb60b80ae37ffe0a8e26d0992ce519dcb1ba645d59788e078204d32e"
+  },
+  "models": {
+    "embedding": {
+      "image_id": null,
+      "model": "Qwen/Qwen3-Embedding-0.6B",
+      "revision": null
+    },
+    "reader": {
+      "image_id": "sha256:d076d77d8dade699041dbcb6bb989a058e51b532e6367f13f80b5a4e63ee5c53",
+      "model": "Qwen/Qwen3.5-9B",
+      "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+    },
+    "writer": {
+      "image_id": "sha256:d076d77d8dade699041dbcb6bb989a058e51b532e6367f13f80b5a4e63ee5c53",
+      "model": "Qwen/Qwen3.5-9B",
+      "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+    }
+  },
+  "params": {
+    "baselines": false,
+    "branches": [
+      "natural",
+      "def"
+    ],
+    "cells": [
+      "holdmem_D0B0",
+      "holdmem_D0B1_source",
+      "holdmem_D0B1_gold",
+      "holdmem_D0B1_rule",
+      "holdmem_D1B0",
+      "holdmem_D1B1_source",
+      "holdmem_D1B1_gold",
+      "holdmem_D1B1_rule",
+      "holdmem_D1sB0",
+      "holdmem_D1sB1_source",
+      "holdmem_D1sB1_gold",
+      "holdmem_D1sB1_rule",
+      "holdmem_D1svB0",
+      "holdmem_D1svB1_source",
+      "holdmem_D1svB1_rule"
+    ],
+    "json_arm_of": "holdmem_D1B1_source",
+    "offsets_weeks": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "post_probes": "all",
+    "probe_unnamed_defs": false,
+    "probes_after_fork": "discriminative",
+    "program_value_check": {
+      "items": "items whose value a quote settles (no definition, no newest)",
+      "rounds": 2
+    },
+    "program_writer": {
+      "extra_body": null,
+      "items": "definition items (other items: the writer)",
+      "model": "Qwen/Qwen3.5-9B",
+      "sample": null,
+      "temperature": 0.0,
+      "user_words": false
+    },
+    "reader_budget_tokens": 4096,
+    "render_model": null,
+    "rules": {
+      "fallback": "source epochs when the rule fails or selects no live record",
+      "feedback_rounds": 2,
+      "model": "Qwen/Qwen3.5-9B"
+    },
+    "seeds": [
+      10,
+      11,
+      12,
+      13
+    ],
+    "t0": "fork - 1 minute",
+    "views": [],
+    "world_params": {
+      "real": "enron"
+    }
+  },
+  "run_id": "e1_vcheck_real_enron_qwen_s10-13_20261222T185612Z",
+  "run_image": "sha256:ba03b9fa5daa3b850748c26ccfc5dcaaed58fa79843a6cf325253eccfc9ab0c6",
+  "worlds": [
+    {
+      "branch": "natural",
+      "consent_log": [],
+      "events_sha256": "7454510df814a619d0772b232ad3ce75c25aed20a958baa334118a94507b0db3",
+      "kappa_log": [
+        [
+          "2000-11-27 00:00:00",
+          "r_frequent_sender",
+          "v1"
+        ],
+        [
+          "2000-11-27 00:00:00",
+          "r_after_hours_sender",
+          "v1"
+        ],
+        [
+          "2000-11-27 00:00:00",
+          "r_weekend_sender",
+          "v1"
+        ],
+        [
+          "2000-11-27 00:00:00",
+          "r_direct_sender",
+          "v1"
+        ],
+        [
+          "2000-11-27 00:00:00",
+          "r_awaiting_reply",
+          "v1"
+        ]
+      ],
+      "n_events": 1257,
+      "seed": 7010,
+      "shift_targets": null,
+      "world_id": "enron10"
+    },
+    {
+      "branch": "def",
+      "consent_log": [],
+      "events_sha256": "7454510df814a619d0772b232ad3ce75c25aed20a958baa334118a94507b0db3",
+      "kappa_log": [
+        [
+          "2000-11-27 00:00:00",
+          "r_frequent_sender",
+          "v1"
+        ],
+        [
+          "2000-11-27 00:00:00",
+          "r_after_hours_sender",
+          "v1"
+        ],
+        [
+          "2000-11-27 00:00:00",
+          "r_weekend_sender",
+          "v1"
+        ],
+        [
+          "2000-11-27 00:00:00",
+          "r_direct_sender",
+          "v1"
+        ],
+        [
+          "2000-11-27 00:00:00",
+          "r_awaiting_reply",
+          "v1"
+        ],
+        [
+          "2001-05-28 00:00:00",
+          "r_after_hours_sender",
+          "v2"
+        ],
+        [
+          "2001-05-28 00:00:00",
+          "r_awaiting_reply",
+          "v2"
+        ]
+      ],
+      "n_events": 1257,
+      "seed": 7010,
+      "shift_targets": [
+        "r_after_hours_sender",
+        "r_awaiting_reply"
+      ],
+      "world_id": "enron10"
+    },
+    {
+      "branch": "natural",
+      "consent_log": [],
+      "events_sha256": "d5cee99113c0ddba4032c52d6919fd2219392bc7be0bb20d6e5ee79302dbfa7d",
+      "kappa_log": [
+        [
+          "2000-04-17 00:00:00",
+          "r_frequent_sender",
+          "v1"
+        ],
+        [
+          "2000-04-17 00:00:00",
+          "r_weekend_sender",
+          "v1"
+        ],
+        [
+          "2000-04-17 00:00:00",
+          "r_direct_sender",
+          "v1"
+        ],
+        [
+          "2000-04-17 00:00:00",
+          "r_awaiting_reply",
+          "v1"
+        ]
+      ],
+      "n_events": 913,
+      "seed": 7011,
+      "shift_targets": null,
+      "world_id": "enron11"
+    },
+    {
+      "branch": "def",
+      "consent_log": [],
+      "events_sha256": "d5cee99113c0ddba4032c52d6919fd2219392bc7be0bb20d6e5ee79302dbfa7d",
+      "kappa_log": [
+        [
+          "2000-04-17 00:00:00",
+          "r_frequent_sender",
+          "v1"
+        ],
+        [
+          "2000-04-17 00:00:00",
+          "r_weekend_sender",
+          "v1"
+        ],
+        [
+          "2000-04-17 00:00:00",
+          "r_direct_sender",
+          "v1"
+        ],
+        [
+          "2000-04-17 00:00:00",
+          "r_awaiting_reply",
+          "v1"
+        ],
+        [
+          "2000-10-16 00:00:00",
+          "r_awaiting_reply",
+          "v2"
+        ],
+        [
+          "2000-10-16 00:00:00",
+          "r_frequent_sender",
+          "v2"
+        ]
+      ],
+      "n_events": 913,
+      "seed": 7011,
+      "shift_targets": [
+        "r_awaiting_reply",
+        "r_frequent_sender"
+      ],
+      "world_id": "enron11"
+    },
+    {
+      "branch": "natural",
+      "consent_log": [],
+      "events_sha256": "bd4ea833faf36d5e48ce0259926fcf5d380ad33162e566f0df4545e48d37cf26",
+      "kappa_log": [
+        [
+          "2000-08-28 00:00:00",
+          "r_frequent_sender",
+          "v1"
+        ],
+        [
+          "2000-08-28 00:00:00",
+          "r_after_hours_sender",
+          "v1"
+        ],
+        [
+          "2000-08-28 00:00:00",
+          "r_weekend_sender",
+          "v1"
+        ],
+        [
+          "2000-08-28 00:00:00",
+          "r_awaiting_reply",
+          "v1"
+        ]
+      ],
+      "n_events": 2523,
+      "seed": 7012,
+      "shift_targets": null,
+      "world_id": "enron12"
+    },
+    {
+      "branch": "def",
+      "consent_log": [],
+      "events_sha256": "bd4ea833faf36d5e48ce0259926fcf5d380ad33162e566f0df4545e48d37cf26",
+      "kappa_log": [
+        [
+          "2000-08-28 00:00:00",
+          "r_frequent_sender",
+          "v1"
+        ],
+        [
+          "2000-08-28 00:00:00",
+          "r_after_hours_sender",
+          "v1"
+        ],
+        [
+          "2000-08-28 00:00:00",
+          "r_weekend_sender",
+          "v1"
+        ],
+        [
+          "2000-08-28 00:00:00",
+          "r_awaiting_reply",
+          "v1"
+        ],
+        [
+          "2001-02-26 00:00:00",
+          "r_frequent_sender",
+          "v2"
+        ],
+        [
+          "2001-02-26 00:00:00",
+          "r_weekend_sender",
+          "v2"
+        ]
+      ],
+      "n_events": 2523,
+      "seed": 7012,
+      "shift_targets": [
+        "r_frequent_sender",
+        "r_weekend_sender"
+      ],
+      "world_id": "enron12"
+    },
+    {
+      "branch": "natural",
+      "consent_log": [],
+      "events_sha256": "28e0a3460f5649a528183e307c21c196b9d57599387c276f30ccaf02211459fb",
+      "kappa_log": [
+        [
+          "2000-01-10 00:00:00",
+          "r_frequent_sender",
+          "v1"
+        ],
+        [
+          "2000-01-10 00:00:00",
+          "r_after_hours_sender",
+          "v1"
+        ],
+        [
+          "2000-01-10 00:00:00",
+          "r_weekend_sender",
+          "v1"
+        ],
+        [
+          "2000-01-10 00:00:00",
+          "r_direct_sender",
+          "v1"
+        ],
+        [
+          "2000-01-10 00:00:00",
+          "r_active_thread",
+          "v1"
+        ],
+        [
+          "2000-01-10 00:00:00",
+          "r_awaiting_reply",
+          "v1"
+        ]
+      ],
+      "n_events": 2907,
+      "seed": 7013,
+      "shift_targets": null,
+      "world_id": "enron13"
+    },
+    {
+      "branch": "def",
+      "consent_log": [],
+      "events_sha256": "28e0a3460f5649a528183e307c21c196b9d57599387c276f30ccaf02211459fb",
+      "kappa_log": [
+        [
+          "2000-01-10 00:00:00",
+          "r_frequent_sender",
+          "v1"
+        ],
+        [
+          "2000-01-10 00:00:00",
+          "r_after_hours_sender",
+          "v1"
+        ],
+        [
+          "2000-01-10 00:00:00",
+          "r_weekend_sender",
+          "v1"
+        ],
+        [
+          "2000-01-10 00:00:00",
+          "r_direct_sender",
+          "v1"
+        ],
+        [
+          "2000-01-10 00:00:00",
+          "r_active_thread",
+          "v1"
+        ],
+        [
+          "2000-01-10 00:00:00",
+          "r_awaiting_reply",
+          "v1"
+        ],
+        [
+          "2000-07-10 00:00:00",
+          "r_after_hours_sender",
+          "v2"
+        ],
+        [
+          "2000-07-10 00:00:00",
+          "r_direct_sender",
+          "v2"
+        ],
+        [
+          "2000-07-10 00:00:00",
+          "r_frequent_sender",
+          "v2"
+        ]
+      ],
+      "n_events": 2907,
+      "seed": 7013,
+      "shift_targets": [
+        "r_after_hours_sender",
+        "r_direct_sender",
+        "r_frequent_sender"
+      ],
+      "world_id": "enron13"
+    }
+  ]
+}

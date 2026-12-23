@@ -31,6 +31,10 @@ design allows, so the response cache serves them):
   B1_scope    scope-aware key: definition items are keyed by the objects their definition's scope
               ranges over (`gen.kappa.scope_members`) and the definition version, other items by
               their cited clusters. Built from definitions and writer citations only.
+  B1_rule     detection rule: every item is keyed by the records a program the writer model wrote
+              selects (`holdmem.rule`), and the definition version. A rule that fails after its
+              feedback rounds, or selects no record, falls back to the source epochs at that time.
+              The rule requests and runs depend on the world and the rule writer only, never on D.
   B0_refresh  B=0 that re-derives, at every checkpoint, exactly the items the source-epoch B=1 cell
               re-derives and appends the new items without invalidating the old ones.
   B0_upsert   slot-keyed upsert: the append-only B=0 cell with the same delta
@@ -73,6 +77,17 @@ design allows, so the response cache serves them):
               writes, re-checked there; a definition change is a new program request and starts
               from D1s's program again. Each write records what the loop did in the item's note
               (`feedback`).
+  D1sv        D1s with a value check (`CellConfig(synth=True, checked=True)`): where the writer's
+              own value is backed by a quote of a live record (the check every D1s cell applies to
+              an item that is neither a definition nor a newest-record item), the item's program
+              must return that value on the same records. A program that does not goes back to the
+              writer at most `program.FEEDBACK_ROUNDS` times, with the id of the quoted record and
+              never the value; one that still does not counts as a failed program for the item until
+              it does (`program.synthesise_checked`). A value without a supporting quote (also "no
+              value") stands when the program returns it too, as for a definition, so the writer's
+              own statement is kept. Definition and newest-record items, and every other request,
+              are D1s's. Each write records what the check did in the item's note
+              (`value_check`).
   D1sx        D1s whose programs read fields extracted from prose
               (`CellConfig(synth=True, extracted=True)`, `holdmem.extract`): every record revision
               a program reads is rewritten as plain prose from its typed fields and the writer
@@ -107,12 +122,14 @@ from typing import Any
 from memshift.gen.gold import gold_at
 from memshift.gen.kappa import scope_members
 from memshift.gen.model import Slot, World, fmt_ts
+from memshift.gen.real import LATEST
 from memshift.gen.state import SourceLog
 from memshift.holdmem.checker import (
     NO_RULE,
     FallbackResult,
     check,
     fallback,
+    quoted_record,
     render_fallback_sk,
 )
 from memshift.holdmem.extract import RecordExtractor
@@ -120,11 +137,13 @@ from memshift.holdmem.program import (
     ProgramOutcome,
     program_check,
     synthesise,
+    synthesise_checked,
     synthesise_feedback,
     synthesise_ra,
 )
+from memshift.holdmem.rule import NOTHING_SELECTED, RuleOutcome, detect
 from memshift.holdmem.writer import CUT_OFF, THINK_MAX_TOKENS, derive, render_sk
-from memshift.llm import LLMClient
+from memshift.llm import LLMClient, LLMResult
 from memshift.probes import Probe
 from memshift.retrieval import Doc, select
 from memshift.textutil import sha256_json
@@ -147,14 +166,14 @@ _COPY_FIELDS = (
 )
 
 
-GRANULARITIES = ("source", "cluster", "cited", "gold", "scope")
+GRANULARITIES = ("source", "cluster", "cited", "gold", "scope", "rule")
 
 
 @dataclass(frozen=True)
 class CellConfig:
     D: int
     B: int
-    # source | cluster (read set) | cited | gold (oracle) | scope (ignored when B=0)
+    # source | cluster (read set) | cited | gold (oracle) | scope | rule (ignored when B=0)
     granularity: str = "source"
     fallback: bool = True  # False keeps the D=1 checker but disables its fallback (check only)
     synth: bool = False  # D1s: the replacement value is the writer's own program's output
@@ -167,6 +186,7 @@ class CellConfig:
     upsert: bool = False  # B0_upsert: a new delta item for a slot retires the slot's older items
     feedback: bool = False  # D1sfb: failing D1s programs go back to the writer with the error
     extracted: bool = False  # D1sx: the programs read fields extracted from prose
+    checked: bool = False  # D1sv: a program must reproduce the writer's quoted value
 
     def __post_init__(self) -> None:
         if self.granularity not in GRANULARITIES:
@@ -201,12 +221,15 @@ class CellConfig:
             raise ValueError("extracted=True is a variant of the D1s programs (not of _ra)")
         if self.feedback and self.extracted:
             raise ValueError("feedback and extracted are separate D1s variants")
+        if self.checked and (not self.synth or self.ra or self.feedback or self.extracted):
+            raise ValueError("checked=True is a D1s variant of its own (synth=True)")
 
     @property
     def name(self) -> str:
         tag = "s" if self.synth else "t" if self.present else "think" if self.think else ""
         tag += "fb" if self.feedback else ""
         tag += "x" if self.extracted else ""
+        tag += "v" if self.checked else ""
         tag = tag or ("full" if self.full else "typed" if self.typed else "")
         base = f"holdmem_D{self.D}{tag}B{self.B}"
         name = f"{base}_{self.granularity}" if self.B else base
@@ -282,6 +305,8 @@ class HoldMem:
         def_max_tokens: int | None = None,
         program_writer: LLMClient | None = None,
         program_user_words: bool = False,
+        program_flat: bool = False,
+        rule_writer: LLMClient | None = None,
         extractor: RecordExtractor | None = None,
     ):
         """`think_max_tokens`: the output limit of the D0think writer's requests. `def_writer`:
@@ -291,6 +316,9 @@ class HoldMem:
         the D1s program requests of the definition items (default: the
         writer); the other items' programs stay the writer's. `program_user_words`:
         those requests state the definition in the user's words (`USER_WORDS`).
+        `program_flat`: every program request states the shape of `records` outright
+        (`program.TASK_FLAT`). `rule_writer`: the client that writes the detection rules of a
+        B1_rule cell (default: the writer).
         `extractor`: the extracted records the programs of a D1sx cell read."""
         if cfg.think and think_writer is None:
             raise ValueError("a D0think cell needs a think_writer (a client with thinking on)")
@@ -312,6 +340,16 @@ class HoldMem:
         self.program_user_words = program_user_words
         if program_user_words and cfg.ra:
             raise ValueError("user-words programs are a variant of the D1s programs, not of _ra")
+        if program_flat and (cfg.ra or cfg.feedback):
+            raise ValueError("program_flat is a variant of the D1s programs, not of _ra or D1sfb")
+        self.program_flat = program_flat
+        self.rule_writer = rule_writer or writer
+        # B1_rule: the rule's outcome per (slot id, t), the corrected rules kept per (slot id, rule
+        # request), and what the rules did (checks, fallbacks to the source epochs, feedback)
+        self._rules: dict[tuple[str, datetime], RuleOutcome] = {}
+        self.kept_rules: dict[tuple[str, str], LLMResult] = {}
+        self._rule_requests: set[tuple[str, str]] = set()
+        self.rule_stats = {"checks": 0, "failed": 0, "selected_none": 0, "feedback": 0}
         self.theta_w = theta_w
         self.items: dict[str, Item] = {}
         self.by_slot: dict[str, list[str]] = {}
@@ -320,12 +358,15 @@ class HoldMem:
             "ingest_tokens": 0,
             "maintain_tokens": 0,
             "serve_tokens": 0,
+            **({"rule_tokens": 0} if cfg.B and cfg.granularity == "rule" else {}),
             "verify_cpu_s": 0.0,
             "storage_bytes": 0,
         }
         self._epoch_cache: dict[tuple[str, datetime], dict[str, int]] = {}
         # D1sfb: (slot id, program request key) -> reply of the corrected program kept for the item
         self.kept_programs: dict[tuple[str, str], str] = {}
+        # D1sv: the same key -> the last program checked, and whether it gave the quoted value
+        self.checked_programs: dict[tuple[str, str], tuple[str, bool]] = {}
         self._lock = threading.Lock()
         self.workers = 48
 
@@ -350,6 +391,25 @@ class HoldMem:
                 self._epoch_cache[k] = hit
         return hit
 
+    def _rule(self, slot: Slot, t: datetime) -> RuleOutcome:
+        """The outcome of the item's detection rule at t, computed once per cell. Its tokens count
+        once per rule request (and per feedback request): the rule is stored with the item."""
+        with self._lock:
+            hit = self._rules.get((slot.slot_id, t))
+        if hit is not None:
+            return hit
+        out = detect(self.rule_writer, self.world, self.log, slot, t, self.kept_rules)
+        with self._lock:
+            self._rules[slot.slot_id, t] = out
+            self.rule_stats["checks"] += 1
+            self.rule_stats["feedback"] += out.rounds
+            if not out.ok:
+                self.rule_stats["selected_none" if out.error == NOTHING_SELECTED else "failed"] += 1
+            new = (slot.slot_id, out.key) not in self._rule_requests
+            self._rule_requests.add((slot.slot_id, out.key))
+        self._add_cost("rule_tokens", out.first_tokens * new + out.feedback_tokens)
+        return out
+
     def key_at(self, slot: Slot, clusters: list[str], t: datetime) -> dict[str, Any] | None:
         if not self.cfg.B and not self.cfg.refresh:
             return None
@@ -363,7 +423,9 @@ class HoldMem:
             snap = self.log.snapshot(t)
             members = scope_members(slot.kappa_id, snap, t, kv)
             scope = {"members": sha256_json(members)[:16], "n": len(members)}
-        elif granularity == "source":
+        elif granularity == "rule" and (rule := self._rule(slot, t)).ok:
+            scope = {"members": sha256_json(rule.members)[:16], "n": len(rule.members)}
+        elif granularity in ("source", "rule"):  # rule: a failed rule falls back to this key
             ep = self._epochs("source", t)
             scope = {s: ep.get(s, 0) for s in slot.sources}
         else:  # cluster, cited, and the cited key of the non-definition items of `scope`
@@ -382,7 +444,12 @@ class HoldMem:
         return definition_text(self.world, slot, t)
 
     def _run_program(
-        self, slot: Slot, t: datetime, phase: str, prior: Item | None = None
+        self,
+        slot: Slot,
+        t: datetime,
+        phase: str,
+        prior: Item | None = None,
+        quoted: tuple[Any, str] | None = None,
     ) -> ProgramOutcome:
         """D1s: one more writer request per item write, counted in the same token bucket. The
         retraction-aware program also gets the lineage of the item it replaces. A definition item's
@@ -398,9 +465,30 @@ class HoldMem:
             if self.cfg.feedback:
                 kept = self.kept_programs
                 prog = synthesise_feedback(llm, self.world, self.log, slot, t, kept, words)
+            elif self.cfg.checked:
+                prog = synthesise_checked(
+                    llm,
+                    self.world,
+                    self.log,
+                    slot,
+                    t,
+                    quoted,
+                    self.checked_programs,
+                    user_words=words,
+                    flat=self.program_flat,
+                )
             else:
                 view = self.extractor if self.cfg.extracted else None
-                prog = synthesise(llm, self.world, self.log, slot, t, user_words=words, view=view)
+                prog = synthesise(
+                    llm,
+                    self.world,
+                    self.log,
+                    slot,
+                    t,
+                    user_words=words,
+                    view=view,
+                    flat=self.program_flat,
+                )
         self._add_cost(f"{phase}_tokens", prog.prompt_tokens + prog.completion_tokens)
         self._add_cost("verify_cpu_s", prog.run_s)
         return prog
@@ -481,7 +569,14 @@ class HoldMem:
         eval_value = out.value
         prog: ProgramOutcome | None = None
         if self.cfg.D:
-            prog = self._run_program(slot, t, phase, prior) if self.cfg.synth else None
+            # the items whose value a quote can settle; the others are checked by their program
+            by_quote = not (slot.kappa_id or slot.kind in LATEST)
+            quoted = None
+            if self.cfg.checked and by_quote:
+                own = check(self.world, self.log, slot, t, out.value, out.citations)
+                if own.ok:
+                    quoted = (out.value, quoted_record(slot, out.value, out.citations))
+            prog = self._run_program(slot, t, phase, prior, quoted) if self.cfg.synth else None
             program_det = (
                 {"program_ok": prog.ok, "program_value": prog.value, "program_key": prog.key}
                 if prog is not None
@@ -496,10 +591,14 @@ class HoldMem:
             if prog is not None and self.extractor is not None and self.cfg.extracted:
                 program_det["program_input"] = self.extractor.input_note(self.log, slot, t)
             t0 = time.process_time()
-            if prog is not None and slot.kappa_id:
+            if prog is not None and not by_quote:
                 cr = program_check(slot.vtype, out.ok, out.value, prog)  # never the gold evaluator
             else:
                 cr = check(self.world, self.log, slot, t, out.value, out.citations)
+                if self.cfg.checked and not cr.ok and prog is not None:
+                    # as for a definition: a value that its program returns too stands
+                    agreed = program_check(slot.vtype, out.ok, out.value, prog)
+                    cr = agreed if agreed.ok else cr
             det = {
                 "parse": out.value,
                 "spans": cr.spans,
@@ -570,6 +669,8 @@ class HoldMem:
             note["full"] = out.access
         if prog is not None and prog.feedback is not None:
             note["feedback"] = prog.feedback
+        if prog is not None and prog.value_check is not None and by_quote:
+            note["value_check"] = prog.value_check
         return Item(
             item_id="",
             slot_id=slot.slot_id,
@@ -642,6 +743,8 @@ class HoldMem:
         stats = {"invalidated": 0, "repaired": 0, "appended": 0, "unverifiable": 0}
         self.log.snapshot(t)
         if self.cfg.B:
+            if self.cfg.granularity == "rule":  # the checks below read these outcomes
+                self._pmap(lambda s: self._rule(s, t), self.world.slots)
             stale = []
             for slot in self.world.slots:
                 item = self.items[self.by_slot[slot.slot_id][-1]]

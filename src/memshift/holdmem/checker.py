@@ -21,6 +21,7 @@ from typing import Any
 from memshift.gen import pools
 from memshift.gen.kappa import evaluate
 from memshift.gen.model import Slot, World
+from memshift.gen.real import LATEST, latest
 from memshift.gen.state import SourceLog
 from memshift.holdmem.writer import Citation
 from memshift.scoring.normalize import (
@@ -146,6 +147,10 @@ def check(
         if not values_match(slot.vtype, value, expected):
             return CheckResult(False, "definition check failed", spans)
         return CheckResult(True, "definition check passed", spans)
+    if slot.kind in LATEST:  # a quote of an older record does not support a newest-record item
+        if not values_match(slot.vtype, value, latest(slot, snap)[0]):
+            return CheckResult(False, "not the newest record", spans)
+        return CheckResult(True, "newest record", spans)
     if slot.kind == "appointment":
         d = parse_date(str(value))
         if d is None or d.isoformat() < t.strftime("%Y-%m-%d"):
@@ -153,6 +158,11 @@ def check(
     if not any(_surface_ok(slot, value, q) for q in quotes):
         return CheckResult(False, "value not supported by quotes", spans)
     return CheckResult(True, "spans verified", spans)
+
+
+def quoted_record(slot: Slot, value: Any, cits: list[Citation]) -> str:
+    """The record whose quote states `value`, for a value that passed `check` on its quotes."""
+    return next(c.object_id for c in cits if _surface_ok(slot, value, c.quote))
 
 
 NO_RULE = "no-rule"
@@ -188,6 +198,9 @@ def fallback(world: World, log: SourceLog, slot: Slot, t: datetime) -> FallbackR
             and o.payload["start"] > now
         )
         return (ups[0][0], [(ups[0][1], ups[0][2])]) if ups else (None, [])
+    if slot.kind in LATEST:
+        value, ids = latest(slot, snap)
+        return value, [(i, snap.objects[i].revision) for i in ids]
     if slot.kind == "kappa":
         assert slot.kappa_id is not None
         value, ids = evaluate(slot.kappa_id, snap, t, world.kappa_version(slot.kappa_id, t))

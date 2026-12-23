@@ -153,8 +153,8 @@ uv run python -m memshift.experiments.e1 --seeds 1000-1019 --discriminative \
     --cells D0B0,D1B0,D0B1_source,D1B1_source,D0B1_cited,D1B1_cited --name e1_test
 ```
 
-The model servers held the GPUs for about 140 A100 GPU-hours in all. The response caches on Hugging
-Face hold every model reply, so a rerun with the recorded settings reuses them instead of calling
+The model servers held the GPUs for about 151 A100 GPU-hours in all. The response caches on Hugging
+Face hold every model reply on synthetic worlds, so a rerun with the recorded settings reuses them instead of calling
 the models again.
 
 ## Data
@@ -167,9 +167,12 @@ the models again.
   analyses of the stages ([runs/README.md](runs/README.md)).
 - **Raw outputs** are in the Hugging Face dataset
   [`zichuanxu/memshift`](https://huggingface.co/datasets/zichuanxu/memshift): answers, probes,
-  items, call logs and response caches of every run, at the same paths as here. Download it into
-  the root of this checkout ([contents](docs/REPRODUCE.md#raw-outputs)). The dataset card describes
-  every file type and field.
+  items, call logs and response caches of every run on synthetic worlds, at the same paths as here.
+  Download it into the root of this checkout ([contents](docs/REPRODUCE.md#raw-outputs)). The dataset
+  card describes every file type and field.
+- **Real records.** Worlds built from public GitHub issues and Enron mailboxes are not distributed, and
+  neither are the model outputs on them, because they name real people. The scripts that rebuild these
+  worlds are included ([how to build them](docs/REPRODUCE.md#worlds-of-real-records)).
 - **Audits.** `audit/` holds the system audit and the neighbour audit
   ([audit/README.md](audit/README.md)).
 

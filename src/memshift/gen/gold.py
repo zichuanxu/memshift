@@ -13,6 +13,7 @@ from typing import Any
 
 from memshift.gen.kappa import evaluate, scope_predicate
 from memshift.gen.model import Slot, World
+from memshift.gen.real import LATEST, latest
 from memshift.gen.state import SourceLog
 
 
@@ -91,6 +92,9 @@ def gold_at(world: World, log: SourceLog, slot: Slot, t: datetime) -> Gold:
             return _mk(None, [], scope)
         nxt = min(upcoming, key=lambda o: (o.payload["start"], o.object_id))
         return _mk(nxt.payload["start"], [(nxt.object_id, nxt.revision)], scope)
+    if slot.kind in LATEST:
+        value, ids = latest(slot, snap)
+        return _mk(value, _with_revs(log, t, ids), f"{slot.sources[0]} records of {slot.subject}")
     if slot.kind == "kappa":
         assert slot.kappa_id is not None
         version = world.kappa_version(slot.kappa_id, t)

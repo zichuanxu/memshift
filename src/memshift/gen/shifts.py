@@ -16,6 +16,7 @@ from typing import Any
 
 from memshift.gen import pools
 from memshift.gen.model import World
+from memshift.gen.real import load_world
 from memshift.gen.world import Builder, build, to_world
 
 BRANCHES = ("natural", "src", "def", "cons", "conflict", "orphan")
@@ -244,9 +245,23 @@ def apply_cons(world: World) -> tuple[str, str]:
     return agent, scope
 
 
+def real_branch(dataset: str, index: int, branch: str) -> World:
+    """A world of real records: nothing is injected into its sources, so only the natural and the
+    definition branch exist."""
+    if branch not in ("natural", "def"):
+        raise ValueError(f"no {branch} branch for real records")
+    world = load_world(dataset, index)
+    world.branch = branch
+    targeted = apply_def(world) if branch == "def" else None
+    world.params = {**world.params, "shift_targets": targeted}
+    return world
+
+
 def generate_branch(seed: int, branch: str, params: dict[str, Any] | None = None) -> World:
     if branch not in BRANCHES:
         raise ValueError(branch)
+    if params and "real" in params:
+        return real_branch(str(params["real"]), seed, branch)
     b = build(seed, params)
     targeted: Any = None
     conflicts: dict[str, dict[str, Any]] = {}

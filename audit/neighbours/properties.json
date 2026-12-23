@@ -3966,8 +3966,8 @@
       "text_origin": {
         "value": "T",
         "derived_from": "data_origin",
-        "note": "template-rendered worlds in the main study; in the rewritten worlds gemma-4-12B-it rewrites the message bodies of ten test worlds (digests and records stay templates)",
-        "observed_extra": "L"
+        "note": "template-rendered worlds in the main study; in the rewritten worlds gemma-4-12B-it rewrites the message bodies of ten test worlds (digests and records stay templates); 24 further worlds are built from public GitHub issues and Enron e-mails",
+        "observed_extra": "L, R"
       },
       "gold_first": {
         "value": "yes",

@@ -1,0 +1,379 @@
+{
+  "code": {
+    "commit": "43f5f5019d34b71028994de4406ac442daf44dae",
+    "dirty": false
+  },
+  "created_utc": "2026-12-22T14:05:36Z",
+  "experiment": "E1",
+  "files_sha256": {
+    "answers.jsonl": "6f42e12d2d7c78374d325a27d4916e5321b308ba7b858ac0ce970b71b9ba2f84",
+    "calls.jsonl": "d8a0b635a57b4c3caa2f94b93711704512528a518fef9687a662b20e522b5de1",
+    "env.json": "fd848a08252dfeda8f5a520f692cd912ff56fbd49c7715b0b12a54b42832918b",
+    "hash_check_github06_def.json": "da0d539579cb5ecb47216be115e385256b95ad491493719f84f03f9b522453da",
+    "hash_check_github06_natural.json": "da0d539579cb5ecb47216be115e385256b95ad491493719f84f03f9b522453da",
+    "hash_check_github07_def.json": "06220f276011d4c196db9eae6c81f2022ba00a731bc3dd7a859479a67e1fdff7",
+    "hash_check_github07_natural.json": "06220f276011d4c196db9eae6c81f2022ba00a731bc3dd7a859479a67e1fdff7",
+    "hash_check_github08_def.json": "eb2a5bbb99502c063b76d681c285ff90e792fe3598d0d03592509d3f789941db",
+    "hash_check_github08_natural.json": "eb2a5bbb99502c063b76d681c285ff90e792fe3598d0d03592509d3f789941db",
+    "hash_check_github09_def.json": "8789511d60c27fd2ee9cf7076bf369c2c922e86f87f8ecc04d70b042bade3b3d",
+    "hash_check_github09_natural.json": "8789511d60c27fd2ee9cf7076bf369c2c922e86f87f8ecc04d70b042bade3b3d",
+    "items.jsonl": "43651b6b5e82c40588d101aaf59f1c94f3041cbb78ad31363224ecc10855a171",
+    "maintenance.jsonl": "af0adf3e795a718fdb7c67c5d4a460b26f2f7d68f89a097bd0d4a02dbff899ab",
+    "probes.jsonl": "ede40dde180ff5a0d1ebb907316157370f8e5207954e64ba8c790e779206c24d",
+    "world_summaries.jsonl": "ab5d62b7ecff0cbef209e14771e19cb216faeee44d3199f1a22e95074c4466d7"
+  },
+  "models": {
+    "embedding": {
+      "image_id": null,
+      "model": "Qwen/Qwen3-Embedding-0.6B",
+      "revision": null
+    },
+    "reader": {
+      "image_id": null,
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "revision": null
+    },
+    "writer": {
+      "image_id": null,
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "revision": null
+    }
+  },
+  "params": {
+    "baselines": false,
+    "branches": [
+      "natural",
+      "def"
+    ],
+    "cells": [
+      "holdmem_D0B0",
+      "holdmem_D0B1_source",
+      "holdmem_D0B1_gold",
+      "holdmem_D0B1_rule",
+      "holdmem_D1B0",
+      "holdmem_D1B1_source",
+      "holdmem_D1B1_gold",
+      "holdmem_D1B1_rule",
+      "holdmem_D1sB0",
+      "holdmem_D1sB1_source",
+      "holdmem_D1sB1_gold",
+      "holdmem_D1sB1_rule",
+      "holdmem_D1svB0",
+      "holdmem_D1svB1_source",
+      "holdmem_D1svB1_rule"
+    ],
+    "json_arm_of": "holdmem_D1B1_source",
+    "offsets_weeks": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "post_probes": "all",
+    "probe_unnamed_defs": false,
+    "probes_after_fork": "discriminative",
+    "program_value_check": {
+      "items": "items whose value a quote settles (no definition, no newest)",
+      "rounds": 2
+    },
+    "program_writer": {
+      "extra_body": null,
+      "flat": true,
+      "items": "definition items (other items: the writer)",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "sample": null,
+      "temperature": 0.0,
+      "user_words": false
+    },
+    "reader_budget_tokens": 4096,
+    "render_model": null,
+    "rules": {
+      "fallback": "source epochs when the rule fails or selects no live record",
+      "feedback_rounds": 2,
+      "model": "deepseek/deepseek-v4.1-flash-1214"
+    },
+    "seeds": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "t0": "fork - 1 minute",
+    "views": [],
+    "world_params": {
+      "real": "github"
+    }
+  },
+  "run_id": "e1_vcheck_real_github_ds_s6-9_20261222T140132Z",
+  "run_image": "sha256:ba03b9fa5daa3b850748c26ccfc5dcaaed58fa79843a6cf325253eccfc9ab0c6",
+  "worlds": [
+    {
+      "branch": "natural",
+      "consent_log": [],
+      "events_sha256": "b345dfd50113da56a6263724c2a1095ba1a5075765b39fba46bd0428b85f13de",
+      "kappa_log": [
+        [
+          "2026-03-30 00:00:00",
+          "r_frequent_reporter",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_busy_label",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_quick_close",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_returning_reporter",
+          "v1"
+        ]
+      ],
+      "n_events": 1695,
+      "seed": 8006,
+      "shift_targets": null,
+      "world_id": "github06"
+    },
+    {
+      "branch": "def",
+      "consent_log": [],
+      "events_sha256": "b345dfd50113da56a6263724c2a1095ba1a5075765b39fba46bd0428b85f13de",
+      "kappa_log": [
+        [
+          "2026-03-30 00:00:00",
+          "r_frequent_reporter",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_busy_label",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_quick_close",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_returning_reporter",
+          "v1"
+        ],
+        [
+          "2026-09-28 00:00:00",
+          "r_frequent_reporter",
+          "v2"
+        ],
+        [
+          "2026-09-28 00:00:00",
+          "r_returning_reporter",
+          "v2"
+        ]
+      ],
+      "n_events": 1695,
+      "seed": 8006,
+      "shift_targets": [
+        "r_frequent_reporter",
+        "r_returning_reporter"
+      ],
+      "world_id": "github06"
+    },
+    {
+      "branch": "natural",
+      "consent_log": [],
+      "events_sha256": "e38dd673f421da80f334a483b1974b40368675a6b4d5f828536a151900b5f834",
+      "kappa_log": [
+        [
+          "2026-03-30 00:00:00",
+          "r_quick_close",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_returning_reporter",
+          "v1"
+        ]
+      ],
+      "n_events": 432,
+      "seed": 8007,
+      "shift_targets": null,
+      "world_id": "github07"
+    },
+    {
+      "branch": "def",
+      "consent_log": [],
+      "events_sha256": "e38dd673f421da80f334a483b1974b40368675a6b4d5f828536a151900b5f834",
+      "kappa_log": [
+        [
+          "2026-03-30 00:00:00",
+          "r_quick_close",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_returning_reporter",
+          "v1"
+        ],
+        [
+          "2026-09-28 00:00:00",
+          "r_quick_close",
+          "v2"
+        ]
+      ],
+      "n_events": 432,
+      "seed": 8007,
+      "shift_targets": [
+        "r_quick_close"
+      ],
+      "world_id": "github07"
+    },
+    {
+      "branch": "natural",
+      "consent_log": [],
+      "events_sha256": "ee5f1a3e5a1ad100a606b113436dc001bff3a60715fb90c77a1d37bffa58fde5",
+      "kappa_log": [
+        [
+          "2026-03-30 00:00:00",
+          "r_frequent_reporter",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_untriaged_issue",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_busy_label",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_quick_close",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_returning_reporter",
+          "v1"
+        ]
+      ],
+      "n_events": 646,
+      "seed": 8008,
+      "shift_targets": null,
+      "world_id": "github08"
+    },
+    {
+      "branch": "def",
+      "consent_log": [],
+      "events_sha256": "ee5f1a3e5a1ad100a606b113436dc001bff3a60715fb90c77a1d37bffa58fde5",
+      "kappa_log": [
+        [
+          "2026-03-30 00:00:00",
+          "r_frequent_reporter",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_untriaged_issue",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_busy_label",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_quick_close",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_returning_reporter",
+          "v1"
+        ],
+        [
+          "2026-09-28 00:00:00",
+          "r_frequent_reporter",
+          "v2"
+        ],
+        [
+          "2026-09-28 00:00:00",
+          "r_quick_close",
+          "v2"
+        ]
+      ],
+      "n_events": 646,
+      "seed": 8008,
+      "shift_targets": [
+        "r_frequent_reporter",
+        "r_quick_close"
+      ],
+      "world_id": "github08"
+    },
+    {
+      "branch": "natural",
+      "consent_log": [],
+      "events_sha256": "6d7602cce824aefcc43652dd6bf958aef4c04b0fea76d80a9d66858765d059df",
+      "kappa_log": [
+        [
+          "2026-03-30 00:00:00",
+          "r_frequent_reporter",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_quick_close",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_returning_reporter",
+          "v1"
+        ]
+      ],
+      "n_events": 821,
+      "seed": 8009,
+      "shift_targets": null,
+      "world_id": "github09"
+    },
+    {
+      "branch": "def",
+      "consent_log": [],
+      "events_sha256": "6d7602cce824aefcc43652dd6bf958aef4c04b0fea76d80a9d66858765d059df",
+      "kappa_log": [
+        [
+          "2026-03-30 00:00:00",
+          "r_frequent_reporter",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_quick_close",
+          "v1"
+        ],
+        [
+          "2026-03-30 00:00:00",
+          "r_returning_reporter",
+          "v1"
+        ],
+        [
+          "2026-09-28 00:00:00",
+          "r_frequent_reporter",
+          "v2"
+        ]
+      ],
+      "n_events": 821,
+      "seed": 8009,
+      "shift_targets": [
+        "r_frequent_reporter"
+      ],
+      "world_id": "github09"
+    }
+  ]
+}

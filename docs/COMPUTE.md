@@ -15,8 +15,8 @@ below from these files and from the Claude rows of each run's `calls.jsonl`.
 
 ## GPU time
 
-The model servers held the GPUs for about 140 A100 GPU-hours in all. The native-system runs used 34
-of them, all other runs 79, and the servers idled for the rest.
+The model servers held the GPUs for about 151 A100 GPU-hours in all. The native-system runs used 34
+of them, all other runs 85, and the servers idled for the rest.
 
 A model server holds a GPU from its launch (recorded in `env.json`) to the end of the last run that
 used it (`created_utc` in `manifest.json`), and each GPU counts the union of these intervals. The
@@ -50,3 +50,10 @@ Claude Sonnet 5.5 (`claude-sonnet-5-5`) and Claude Opus 5.5 (`claude-opus-5-5`) 
 through Anthropic's API from 2026-10-16 to 2026-10-19, with 278 million input and output tokens in
 all at a cost of USD 336. Both wrote definition items and programs, and Sonnet 5.5 also served as a
 reader, whose requests went through the Message Batches API.
+
+## OpenRouter
+
+DeepSeek V4.1 Flash (`deepseek/deepseek-v4.1-flash-1214`) was called through OpenRouter on 2026-12-22,
+served by DeepInfra in FP8, at a cost of about USD 28. It is writer and reader in the program-key runs
+(`e1_vcheck_*_ds_*`). `memshift.llm` pins the host, records every call's cost in a ledger and stops at
+a spending cap (`MEMSHIFT_OPENROUTER_LEDGER` and `MEMSHIFT_OPENROUTER_CAP`, both required).

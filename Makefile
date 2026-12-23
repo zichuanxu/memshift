@@ -31,6 +31,8 @@ results:          ## tier 1a: every reported number, table and figure from the c
 	uv run python -m memshift.analysis.paper_extras --out results/tables
 	uv run python -m memshift.analysis.paper_round3b --analysis-dir runs/stage9_round3b/analysis \
 	  --out results/tables
+	uv run python -m memshift.analysis.paper_programkey \
+	  --analysis-dir runs/stage11_programkey/analysis --out results/tables
 	uv run python -m memshift.analysis.audit_table > results/tables/audit_table.tex
 	uv run python -m memshift.analysis.neighbour_table audit/neighbours/properties.json \
 	  results/tables
